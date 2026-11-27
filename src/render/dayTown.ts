@@ -59,9 +59,9 @@ export interface TownData {
 
 export interface DayWorld {
   scene: Scene;
-  /** Our map-built stand-ins (terrain, buildings, trees, side streets, lamps, pavement). */
+  /** Our map-built stand-ins (terrain, buildings, trees, side streets, lamps). */
   standIns: Object3D[];
-  /** The drivable road plus kerbs, as one mesh (for flattening other ground under it). */
+  /** A corridor around the road (for flattening other ground, e.g. Google's 3D city, under it). */
   roadShape: Mesh;
   /** Keep the sun's shadow map centred on the car. */
   follow(target: Vector3): void;
@@ -104,8 +104,9 @@ export function buildDayTown(renderer: WebGLRenderer, track: Track, terrain: Ter
   scene.add(sun, sun.target);
 
   const standIns: Object3D[] = [ground(terrain, data.satellite), dayLamps(track), streets(data.streets, terrain), houses(data.buildings, terrain), trees(track, terrain, data.greens)];
-  standIns.push(...addRoad(scene, track));
   scene.add(...standIns);
+  // Pavements stay in both cities: with Google's 3D city they cover the flattened ground beside the road.
+  scene.add(...addRoad(scene, track));
   scene.add(railings(track));
   scene.add(streetSigns(track, data.signs));
   scene.add(gantry(track, townName));
@@ -133,8 +134,11 @@ export function buildDayTown(renderer: WebGLRenderer, track: Track, terrain: Ter
     })
     .catch(() => undefined); // offline: keep the procedural sky
 
-  const k1 = track.halfWidth + track.kerbWidth;
-  const roadShape = strip(track, -k1, k1, 1, 1, new MeshStandardMaterial(), 6);
+  // The corridor Google's mesh gets pressed flat in: road, kerbs, and out past the
+  // railings, like a cutting through the hillside. 15 cm under our road surface.
+  const corridor = track.wallOffset + 3;
+  const roadShape = strip(track, -corridor, corridor, 1, 1, new MeshStandardMaterial(), 8);
+  roadShape.geometry.translate(0, -0.15, 0);
 
   return {
     scene,
@@ -271,6 +275,13 @@ function addRoad(scene: Scene, track: Track): Mesh[] {
   const k0 = track.halfWidth;
   const k1 = track.halfWidth + track.kerbWidth;
   const outer = track.wallOffset + 2.6;
+  // Our road surfaces win ties with any ground drawn at nearly the same height
+  // (Google's 3D city is pressed flat just under them).
+  for (const m of [roadMat, kerbMat, paveMat]) {
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -2;
+    m.polygonOffsetUnits = -4;
+  }
   const parts = [road, strip(track, k0, k1, 1, 2, kerbMat, 1), strip(track, -k1, -k0, 1, 2, kerbMat, 1), kerbFace(track, k1, kerbMat), kerbFace(track, -k1, kerbMat)];
   const pavements = [strip(track, k1, outer, 2.5, 2.5, paveMat, 2), strip(track, -outer, -k1, 2.5, 2.5, paveMat, 2)];
   for (const p of [...parts, ...pavements]) p.receiveShadow = true;
