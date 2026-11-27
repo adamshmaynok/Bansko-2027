@@ -1,15 +1,14 @@
 # Apex Lab: street dynamics prototype
 
 A small browser prototype for learning how car physics and a tuning garage fit
-together. You tune an invented JDM-style coupe in the garage, take it to a night
-street circuit through the real hills of **Ma'alot-Tarshiha**, and watch the
-telemetry to see why it behaves the way it does.
+together. You pick a car, tune it in the garage, take it to a daytime street
+circuit through the real hills of **Ma'alot-Tarshiha**, and watch the telemetry
+to see why it behaves the way it does.
 
-The car (the KR-20 coupe), the garage and the UI are original. The circuit
-follows real streets, with real elevation and building footprints, built from
-OpenStreetMap and SRTM data (credits below). The visuals are deliberately
-simple low-poly; the effort went into the vehicle model and the link from
-tuning to handling.
+The circuit follows real streets, with real elevation, real building
+footprints and satellite colours, built from OpenStreetMap, SRTM and
+Sentinel-2 data (credits below). The cars use the real dimensions and
+performance of well-known models, without brand names or badges.
 
 **Play it online:** https://adamshmaynok.github.io/street-racer-prototype/
 (a desktop browser with a keyboard or gamepad; there are no touch controls).
@@ -26,8 +25,39 @@ git add -A && git commit -m "Describe the change" && git push
 ```
 
 ![Ma'alot-Tarshiha from above](docs/maalot-aerial.jpg)
-![Garage](docs/garage.jpg)
-![Track with telemetry](docs/track-telemetry.jpg)
+![Driving through the town](docs/maalot-track.jpg)
+![Hot hatch in the garage](docs/hothatch-garage.png)
+
+## The cars
+
+| Car in the game | Modelled on | Drive | Power | Mass | 0–100 km/h in the game (real) |
+| --- | --- | --- | --- | --- | --- |
+| Family liftback 1.4T | 2018 Škoda Octavia 1.4 TSI | front | 150 hp turbo four | 1,400 kg | 8.8 s (8.2 s) |
+| Hot hatch 2.0T | 2018 Volkswagen Golf GTI | front, limited-slip | 230 hp turbo four | 1,430 kg | 7.0 s (6.4 s) |
+| V6 coupe 3.5 | Nissan 350Z (late, 3.5 V6) | rear, viscous LSD | 306 hp V6 | 1,520 kg | 6.5 s (5.8 s) |
+| KR-20 coupe | (original) | rear | 270 hp turbo four | 1,250 kg | 6.0 s |
+
+- **What's real** comes from published specifications:
+  - length, width, height, wheelbase and track;
+  - weight and weight split;
+  - torque curve and gear ratios;
+  - stock wheel and tyre sizes.
+- **Why the times are a bit slower** than the real cars: the game's
+  launch-control-free automatic doesn't launch as well as a test driver.
+  The tests check each car against its real figure.
+- **Bodies** are lofted surfaces (`src/render/carBody.ts`). Each one follows
+  its car's real proportions:
+  - overhangs;
+  - where the windscreen and roof start and end;
+  - wheel-arch positions;
+  - plan-view width.
+- **No badges.** The body shapes are generic for each type: liftback,
+  hatchback, coupe. The car names in the game are descriptive, because the
+  makers' names, badges and exact designs are their trademarks.
+- **Front-wheel drive is fully modelled.** The torque goes to the front
+  wheels, which also steer. Traction control (on by default, **V** to toggle)
+  trims the throttle when the driven tyres spin past their peak slip, as on
+  the real cars.
 
 ## The circuit: Ma'alot-Tarshiha
 
@@ -70,10 +100,35 @@ overlaps itself or is too long or short. The script then:
 The original invented circuit, Harbour Loop, is still in `src/track/track.ts`
 (`HARBOUR_LOOP`).
 
-**Credits.** Map data © OpenStreetMap contributors, available under the Open
-Database Licence (ODbL), <https://www.openstreetmap.org/copyright>. Elevation:
-NASA SRTM, via OpenTopoData. The game shows the map credit at the bottom of
-the screen.
+### What the town looks like, and why
+
+It's set on a clear afternoon. Ma'alot is mostly pale stone and plaster
+apartment blocks, so:
+
+- **Buildings** are the real footprints. Small ones get red-tiled roofs; flat
+  roofs carry the solar water heaters you see across Israel.
+- **Facades** have aluminium windows with roller shutters and the occasional
+  air conditioner.
+- **Trees** are Aleppo pines, cypresses and olives, placed inside the map's
+  real woods, parks and orchards, plus street trees.
+- **Streets** have red-and-white painted kerbs, a raised pavement and
+  railings. The pavement is a real 12 cm kerb step the tyres feel.
+- **Signs** are blue trilingual street signs in Hebrew, Arabic and English,
+  at the real street names along the route. The start gantry carries the
+  town's name in all three languages.
+- **The ground** is coloured by 10 m Sentinel-2 satellite imagery, downloaded
+  with `python3 scripts/fetch_satellite.py src/track/maalot.json public/sat`.
+
+The sun casts real-time shadows, and car paint and glass reflect the sky.
+
+**Credits.**
+- Map data © OpenStreetMap contributors, available under the Open Database
+  Licence (ODbL), <https://www.openstreetmap.org/copyright>.
+- Elevation: NASA SRTM, via OpenTopoData.
+- Imagery: Sentinel-2 cloudless 2016 by EOX IT Services GmbH,
+  <https://s2maps.eu>, CC BY 4.0. Contains modified Copernicus Sentinel data.
+
+The game shows these credits at the bottom of the screen.
 
 ## Run it
 
@@ -98,6 +153,7 @@ the vehicle, tyre, drivetrain and rigid body are all in `src/physics/` for you t
 | E / Q | Shift up / down (manual mode) |
 | M | Automatic / manual gearbox |
 | H | Steering help on/off (see below) |
+| V | Traction control on/off |
 | T | Telemetry overlay |
 | C | Camera: chase, far chase, bonnet, wheel view |
 | R | Put the car back on the road |
@@ -270,7 +326,9 @@ Other checks in the tests:
 
 | What | File |
 | --- | --- |
-| Base car: mass, weight split, inertia, engine curve, gears, brakes, tyre compound | `src/tuning/carSpec.ts` |
+| The cars: mass, weight split, inertia, engine curve, gears, brakes, tyres, stock setup | `src/tuning/carSpec.ts` |
+| Car body shapes (side profile, width, cabin, lights) | `src/render/carBody.ts` |
+| The town by day: sun, sky, buildings, trees, signs | `src/render/dayTown.ts` |
 | Garage units → physics, tyre size/stretch rules, wheel inertia, aero values | `src/tuning/derive.ts` |
 | Presets and stock tune | `src/tuning/tune.ts` |
 | Garage control ranges and hints | `src/tuning/controls.ts` |
@@ -278,7 +336,7 @@ Other checks in the tests:
 | Suspension, tyre forces, aero, walls | `src/physics/vehicle.ts` |
 | Engine, clutch, gearbox, differential | `src/physics/drivetrain.ts` |
 | Physics rate | `src/physics/constants.ts` (`PHYSICS_HZ`) |
-| Steering help, pedal ramps | `src/game/driverAids.ts` |
+| Steering help, traction control, pedal ramps | `src/game/driverAids.ts` |
 | Track surface: bumps, kerbs, walls, widths | `src/track/track.ts` |
 | Ma'alot route, corner smoothing, height smoothing | `scripts/maalot_route.json`, `scripts/osm_to_track.py` |
 | Hills around the circuit (blend near the road) | `src/track/terrain.ts` |
@@ -293,7 +351,7 @@ src/
   physics/   rigid body, tyre, drivetrain, vehicle, ground interface (no DOM, no three.js scene)
   tuning/    car spec, tune + presets, derive (tune → physics), analysis (handling readout)
   track/     circuits (Ma'alot-Tarshiha data, Harbour Loop), (s, lateral) queries, hills, terrain
-  render/    night town, garage, car and wheel models, camera
+  render/    daytime town, garage, car bodies and wheels, camera (night Harbour Loop kept)
   game/      input, driver aids, lap timer + ghost
   ui/        garage panels, HUD, telemetry canvas
 tests/       physics, track, lap and drift checks
@@ -311,5 +369,5 @@ scripts/     OpenStreetMap + elevation → track file
   aren't modelled.
 - The garage readout is steady-state only. Toe, the diff and damping show up
   only when you drive.
-- One car, no AI opponents. The ghost of your best lap is the opponent, and it
+- No AI opponents. The ghost of your best lap is the opponent, and it
   remembers which setup drove it.

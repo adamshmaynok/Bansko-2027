@@ -195,6 +195,10 @@ def main(osm_path, elev_path, route_path, out_path):
         if any(r not in nodes for r in refs):
             continue
         ways.append((tags, refs, [nodes[r] for r in refs]))
+    lone_trees = []
+    for nd in root.iter("node"):
+        if any(t.get("k") == "natural" and t.get("v") == "tree" for t in nd.iter("tag")):
+            lone_trees.append(nodes[nd.get("id")])
 
     probe = line[::2]
 
@@ -202,13 +206,23 @@ def main(osm_path, elev_path, route_path, out_path):
         return min(math.dist(p, q) for q in probe)
 
     clear = 11.5  # barrier offset (9.4 m) plus a pavement
-    buildings, streets = [], []
+    buildings, streets, greens = [], [], []
+    GREEN = {
+        "landuse": {"forest", "grass", "meadow", "orchard", "vineyard", "recreation_ground", "village_green", "cemetery"},
+        "natural": {"wood", "scrub", "grassland", "heath"},
+        "leisure": {"park", "garden"},
+    }
     skip = {"footway", "path", "steps", "cycleway", "track", "service", "pedestrian", "construction", "proposed", "bridleway"}
     for tags, refs, pts in ways:
         if "highway" in tags and tags["highway"] not in skip:
             if min(dist_to_line(p) for p in pts[:: max(1, len(pts) // 6)] + [pts[-1]]) < margin:
                 streets.append([[round(x, 1), round(z, 1)] for x, z in pts])
-        elif "building" in tags and refs[0] == refs[-1] and len(refs) >= 4:
+        elif refs[0] == refs[-1] and len(refs) >= 4 and any(tags.get(k) in v for k, v in GREEN.items()):
+            ring = pts[:-1]
+            if min(dist_to_line(p) for p in ring[:: max(1, len(ring) // 12)]) < margin:
+                kind = "forest" if tags.get("landuse") == "forest" or tags.get("natural") == "wood" else "orchard" if tags.get("landuse") in ("orchard", "vineyard") else "park"
+                greens.append({"k": kind, "p": [[round(x, 1), round(z, 1)] for x, z in ring]})
+        if "building" in tags and refs[0] == refs[-1] and len(refs) >= 4:
             ring = pts[:-1]
             cx = sum(p[0] for p in ring) / len(ring)
             cz = sum(p[1] for p in ring) / len(ring)
@@ -224,6 +238,31 @@ def main(osm_path, elev_path, route_path, out_path):
                 h = None
             buildings.append({"p": [[round(x, 1), round(z, 1)] for x, z in ring], "h": round(h, 1) if h else None})
 
+    # Street names along the route, for street signs: name each raw route segment
+    # by the OSM way that contains it, then find where the name changes along the line.
+    seg_name = {}
+    for tags, refs, _ in ways:
+        if "highway" not in tags:
+            continue
+        names = (tags.get("name:he") or tags.get("name") or "", tags.get("name:en") or "", tags.get("name:ar") or "")
+        for a, b in zip(refs, refs[1:]):
+            seg_name[(a, b)] = seg_name[(b, a)] = names
+    rn = [str(r) for r in route["nodes"]]
+    raw_names = [seg_name.get((rn[i], rn[(i + 1) % len(rn)]), ("", "", "")) for i in range(len(rn))]
+    raw_pts = [nodes[r] for r in rn]
+    line_names = []
+    for p in line:
+        k = min(range(len(raw_pts)), key=lambda i: math.dist(p, raw_pts[i]))
+        line_names.append(raw_names[k])
+    signs = []
+    for i in range(len(line)):
+        if line_names[i] != line_names[i - 1] and line_names[i][0]:
+            # Only keep a change if the new name holds for at least 60 m.
+            if all(line_names[(i + j) % len(line)] == line_names[i] for j in range(8)):
+                signs.append({"i": i, "he": line_names[i][0], "en": line_names[i][1], "ar": line_names[i][2]})
+
+    trees = [[round(x, 1), round(z, 1)] for x, z in lone_trees if clear + 1 < dist_to_line((x, z)) < margin]
+
     out = {
         "name": route["name"],
         "streetNames": route.get("streets", []),
@@ -234,6 +273,9 @@ def main(osm_path, elev_path, route_path, out_path):
         "terrain": {"x0": round(tx0, 1), "z0": round(tz0, 1), "step": step, "nx": tnx, "nz": tnz, "h": terrain},
         "buildings": buildings,
         "streets": streets,
+        "greens": greens,
+        "trees": trees,
+        "signs": signs,
     }
     with open(out_path, "w") as f:
         json.dump(out, f, separators=(",", ":"))
@@ -242,7 +284,7 @@ def main(osm_path, elev_path, route_path, out_path):
     print(
         f"{route['name']}: {length:.0f} m, {n} points, min radius {min_radius(line)[0]:.0f} m, climb {max(heights):.0f} m "
         f"(road {datum:.0f}–{datum + max(heights):.0f} m above sea level), max grade {max(grades):.1f} %, "
-        f"{len(buildings)} buildings, {len(streets)} streets, terrain {tnx}×{tnz} -> {out_path}"
+        f"{len(buildings)} buildings, {len(streets)} streets, {len(greens)} green areas, {len(trees)} trees, {len(signs)} street signs, terrain {tnx}×{tnz} -> {out_path}"
     )
 
 

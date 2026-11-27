@@ -20,6 +20,7 @@ describe('drifting', () => {
     v.reset(0, 0, 0, 0);
     const g = new FlatGround();
     const aids = new DriverAids();
+    aids.tractionControl = false; // drifters switch it off
     let t = 0;
     let maxBeta = 0;
     let sustained = 0;
@@ -27,7 +28,7 @@ describe('drifting', () => {
       const raw = { steer: 0, throttle: 0, brake: 0, handbrake: 0, analog: false };
       if (t < 5) raw.throttle = v.forwardSpeed < 16 ? 1 : 0; // ~60 km/h in 2nd
       else if (t < 5.6) { raw.steer = 1; raw.handbrake = t < 5.35 ? 1 : 0; raw.throttle = t > 5.35 ? 1 : 0; }
-      else { raw.throttle = 0.6; raw.steer = 0.3; } // hold it on part throttle, steering help self-aligns
+      else { raw.throttle = 0.5; raw.steer = 0.3; } // hold it on part throttle, steering help self-aligns
       aids.apply(DT, raw, v);
       v.step(DT, g);
       t += DT;

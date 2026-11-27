@@ -2,7 +2,7 @@ import { Vector3 } from 'three';
 import { clamp, DEG, GRAVITY } from '../physics/constants';
 import type { AxleParams, VehicleParams } from '../physics/params';
 import type { TyreParams } from '../physics/tyre';
-import { CAR } from './carSpec';
+import { CARS, stockTyreRadius, type CarSpec, type TyreCompound } from './carSpec';
 import type { Tune } from './tune';
 
 /**
@@ -34,6 +34,7 @@ export interface AxleGeometry {
 }
 
 export interface DerivedSetup {
+  car: CarSpec;
   params: VehicleParams;
   front: AxleGeometry;
   rear: AxleGeometry;
@@ -42,11 +43,15 @@ export interface DerivedSetup {
   cgHeight: number;
 }
 
-const S = CAR.suspension;
-/** Mount height above the CG, fixed by the body: wheel centre at stock + static strut length − CG height. */
-export const MOUNT_Y = CAR.stockTyreRadius + S.staticLength - CAR.cgHeight;
-/** Arch top in the body frame (relative to the CG). */
-export const ARCH_TOP_Y = CAR.archTopAboveGround - CAR.cgHeight;
+/** Strut mount height above the CG, fixed by the body: stock wheel centre + static strut length − CG height. */
+export function mountY(car: CarSpec): number {
+  return stockTyreRadius(car) + car.suspension.staticLength - car.cgHeight;
+}
+
+/** Wheel-arch top in the body frame (relative to the CG): stock tyre top plus a 35 mm gap. */
+export function archTopY(car: CarSpec): number {
+  return 2 * stockTyreRadius(car) + 0.035 - car.cgHeight;
+}
 
 export function tyreRadius(rimInches: number, widthMm: number, aspect: number): number {
   return (rimInches * 0.0254) / 2 + (widthMm / 1000) * (aspect / 100);
@@ -60,8 +65,7 @@ export function tyreRadius(rimInches: number, widthMm: number, aspect: number): 
  *    contact patch shrinks and the shoulder rolls, so peak grip drops.
  *  - "Balloon" (tyre much wider than the rim): soft and vague.
  */
-export function tyreParams(rimInches: number, rimWidthIn: number, widthMm: number, aspect: number): TyreParams {
-  const T = CAR.tyre;
+export function tyreParams(rimInches: number, rimWidthIn: number, widthMm: number, aspect: number, T: TyreCompound): TyreParams {
   const stretch = (rimWidthIn * 25.4) / widthMm;
   let mu = Math.pow(widthMm / 225, 0.08);
   let stiff = 1;
@@ -118,6 +122,11 @@ const AERO = {
 } as const;
 
 export function deriveSetup(t: Tune): DerivedSetup {
+  const CAR = CARS[t.car];
+  const S = CAR.suspension;
+  const MOUNT_Y = mountY(CAR);
+  const ARCH_TOP_Y = archTopY(CAR);
+  const bodyHalfWidth = CAR.width / 2;
   const L = CAR.wheelbase;
   const a = (1 - CAR.frontWeight) * L; // CG to front axle
   const b = CAR.frontWeight * L; // CG to rear axle
@@ -134,7 +143,8 @@ export function deriveSetup(t: Tune): DerivedSetup {
     const ride = (front ? t.rideHeightF : t.rideHeightR) / 1000;
     const camber = (front ? t.camberF : t.camberR) * DEG;
     const k = (front ? t.springF : t.springR) * 1000;
-    const tyre = tyreParams(t.rimDiameter, rimW, tyreW, aspect);
+    const driven = (CAR.drive === 'front') === front;
+    const tyre = tyreParams(t.rimDiameter, rimW, tyreW, aspect, CAR.tyre);
     const R = tyre.radius;
 
     // Track width: a lower offset moves the wheel outwards from the hub.
@@ -169,17 +179,17 @@ export function deriveSetup(t: Tune): DerivedSetup {
       toe: (front ? t.toeF : t.toeR) * DEG,
       camberGain: S.camberGain,
       tyre,
-      wheelInertia: wm.inertia + (front ? 0 : 0.25), // driven wheels drag the axle shafts too
+      wheelInertia: wm.inertia + (driven ? 0.25 : 0), // driven wheels drag the axle shafts too
       brakeTorque: front ? CAR.brakes.front : CAR.brakes.rear,
-      driven: !front,
+      driven,
     };
 
     const tyreWm = tyreW / 1000;
     const wheelTopLocal = MOUNT_Y - staticLength + R;
     const fenderGap = ARCH_TOP_Y - wheelTopLocal;
     const fenderGapAtBump = ARCH_TOP_Y - (MOUNT_Y - minLength + R);
-    const pokeMid = trackWidth / 2 + tyreWm / 2 - CAR.bodyHalfWidth;
-    const pokeTop = trackWidth / 2 + (tyreWm / 2) * Math.cos(camber) + R * Math.sin(camber) - CAR.bodyHalfWidth;
+    const pokeMid = trackWidth / 2 + tyreWm / 2 - bodyHalfWidth;
+    const pokeTop = trackWidth / 2 + (tyreWm / 2) * Math.cos(camber) + R * Math.sin(camber) - bodyHalfWidth;
     const geo: AxleGeometry = {
       trackWidth,
       rimRadius: (t.rimDiameter * 0.0254) / 2,
@@ -219,13 +229,14 @@ export function deriveSetup(t: Tune): DerivedSetup {
     downforceFront: AERO.lip[t.lip],
     downforceRear: AERO.wing[t.wing],
     rollingResistance: CAR.rollingResistance,
-    halfLength: CAR.halfLength,
-    halfWidth: Math.max(CAR.bodyHalfWidth, f.geo.trackWidth / 2 + f.geo.tyreWidth / 2, r.geo.trackWidth / 2 + r.geo.tyreWidth / 2),
+    halfLength: CAR.length / 2,
+    halfWidth: Math.max(bodyHalfWidth, f.geo.trackWidth / 2 + f.geo.tyreWidth / 2, r.geo.trackWidth / 2 + r.geo.tyreWidth / 2),
   };
 
   const hf = f.geo.tyreRadius + f.geo.staticLength - MOUNT_Y;
   const hr = r.geo.tyreRadius + r.geo.staticLength - MOUNT_Y;
   return {
+    car: CAR,
     params,
     front: f.geo,
     rear: r.geo,

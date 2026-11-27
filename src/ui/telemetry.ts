@@ -100,6 +100,7 @@ export class Telemetry {
     const beta = Math.atan2(-_v.x, Math.max(0.5, -_v.z)) * DEG;
     const yaw = b.worldDirToLocal(b.angularVelocity, new Vector3()).y * DEG;
     const d = v.drivetrain;
+    const dl = v.wheels[0].driven ? 0 : 2;
     const rows: [string, string][] = [
       ['lat / long', `${lat.toFixed(2)} / ${lon.toFixed(2)} g`],
       ['body slip β', `${beta.toFixed(1)}°`],
@@ -109,7 +110,7 @@ export class Telemetry {
       ['brake / hb', `${bar(v.controls.brake, 5)} ${bar(v.controls.handbrake, 5)}`],
       ['clutch', `${(d.clutchEngagement * 100).toFixed(0)}%  ${d.clutchTorque.toFixed(0)} N·m`],
       ['diff lock', `${d.diffLockTorque.toFixed(0)} N·m`],
-      ['rear ω L/R', `${(v.wheels[2].omega * RAD_TO_RPM).toFixed(0)} / ${(v.wheels[3].omega * RAD_TO_RPM).toFixed(0)} rpm`],
+      ['driven ω L/R', `${(v.wheels[dl].omega * RAD_TO_RPM).toFixed(0)} / ${(v.wheels[dl + 1].omega * RAD_TO_RPM).toFixed(0)} rpm`],
       ['downforce', `${v.aeroDownforce.toFixed(0)} N`],
     ];
     c.fillStyle = 'rgba(255,255,255,0.88)';

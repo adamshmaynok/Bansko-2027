@@ -1,7 +1,6 @@
 import { AIR_DENSITY, DEG, GRAVITY } from '../physics/constants';
 import type { AxleParams } from '../physics/params';
 import { camberLatFactor, camberLongFactor, loadedMu } from '../physics/tyre';
-import { CAR } from './carSpec';
 import { deriveSetup, type AxleGeometry, type DerivedSetup } from './derive';
 import type { Tune } from './tune';
 
@@ -34,7 +33,7 @@ export interface HandlingReport {
   balance: number; // >0 understeer tendency, <0 oversteer tendency (in g of spare grip)
   frontLimitG: number;
   rearLimitG: number;
-  tractionGrip: number; // rear longitudinal grip factor at rest (camber, stretch)
+  tractionGrip: number; // driven-axle longitudinal grip factor at rest (camber, stretch)
   brakingGrip: number; // average longitudinal factor
   wheelInertiaRear: number;
   speedPerGear: number[]; // km/h at redline
@@ -74,6 +73,7 @@ function limitG(setup: DerivedSetup, which: 'front' | 'rear' | 'both'): number {
   const KR = rollStiffness(r, tR);
   const h = setup.cgHeight;
   const m = P.mass;
+  const CAR = setup.car;
   const loadF = (m * g * CAR.frontWeight) / 2;
   const loadR = (m * g * (1 - CAR.frontWeight)) / 2;
   const ok = (ay: number): boolean => {
@@ -106,6 +106,7 @@ export function analyse(tune: Tune): HandlingReport {
   const P = setup.params;
   const f = P.front;
   const r = P.rear;
+  const CAR = setup.car;
   const mF = (P.mass * CAR.frontWeight) / 2;
   const mR = (P.mass * (1 - CAR.frontWeight)) / 2;
   const KF = rollStiffness(f, setup.front.trackWidth);
@@ -116,7 +117,7 @@ export function analyse(tune: Tune): HandlingReport {
   const longFactor = (a: AxleParams): number => camberLongFactor(Math.abs(a.camber), a.tyre) * (a.tyre.muLong / CAR.tyre.muLong);
   const gearSpeeds = P.gearbox.ratios.map((ratio) => {
     const wheelOmega = (P.engine.redlineRpm / (60 / (2 * Math.PI))) / (ratio * P.gearbox.finalDrive);
-    return wheelOmega * r.tyre.radius * 3.6;
+    return wheelOmega * (f.driven ? f : r).tyre.radius * 3.6;
   });
   const v150 = 150 / 3.6;
   return {
@@ -133,9 +134,9 @@ export function analyse(tune: Tune): HandlingReport {
     balance: rearLimitG - frontLimitG,
     frontLimitG,
     rearLimitG,
-    tractionGrip: longFactor(r),
+    tractionGrip: longFactor(f.driven ? f : r),
     brakingGrip: (longFactor(f) + longFactor(r)) / 2,
-    wheelInertiaRear: r.wheelInertia,
+    wheelInertiaRear: (f.driven ? f : r).wheelInertia,
     speedPerGear: gearSpeeds,
     downforceAt150: 0.5 * AIR_DENSITY * v150 * v150 * (P.downforceFront + P.downforceRear),
   };

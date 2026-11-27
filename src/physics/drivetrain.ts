@@ -190,7 +190,7 @@ export class Drivetrain {
 
   /**
    * Advances engine and wheel spin by one step.
-   * Wheel order: [FL, FR, RL, RR]; the rear pair is driven.
+   * Wheel order: [FL, FR, RL, RR]; whichever pair is flagged `driven` gets the torque.
    */
   step(dt: number, wheels: SpinningWheel[], throttleIn: number, declutch: boolean): void {
     const e = this.engine;
@@ -211,8 +211,11 @@ export class Drivetrain {
     if (this.limiter) throttle = 0; // fuel cut
     // Idle controller keeps the engine alive.
     if (rpm < e.idleRpm) throttle = Math.max(throttle, clamp((e.idleRpm - rpm) / 300, 0, 0.5));
+    // Published torque curves are net (friction already taken off), so at full
+    // throttle the engine makes exactly the curve; off throttle, friction is
+    // what you feel as engine braking.
     const friction = rpm > 1 ? e.frictionTorque + e.frictionPerRpm * rpm : 0;
-    this.engineTorque = throttle * torqueAt(e, rpm) - friction;
+    this.engineTorque = throttle * (torqueAt(e, rpm) + friction) - friction;
     this.throttleOut = throttle;
     let we = this.engineOmega + (this.engineTorque / e.inertia) * dt;
 
@@ -228,8 +231,7 @@ export class Drivetrain {
     //    locked until the car is nearly stopped, a shift starts, or the
     //    handbrake dips it.
     const ratio = this.ratio();
-    const L = wheels[2];
-    const R = wheels[3];
+    const [L, R] = wheels[0].driven ? [wheels[0], wheels[1]] : [wheels[2], wheels[3]];
     const wGearbox = ((L.omega + R.omega) / 2) * ratio;
     const gearboxRpm = wGearbox * RAD_TO_RPM;
     if (ratio === 0 || declutch || gearboxRpm < e.idleRpm + 100) this.clutchLocked = false;

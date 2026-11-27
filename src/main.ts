@@ -21,26 +21,31 @@ import { Vehicle } from './physics/vehicle';
 import { CameraRig } from './render/cameraRig';
 import { CarModel } from './render/carModel';
 import { GarageScene } from './render/garageScene';
-import { buildTrackScene } from './render/trackScene';
-import { MAALOT, MAALOT_ATTRIBUTION, maalotScenery } from './track/maalotTrack';
+import { buildDayTown, type DayWorld } from './render/dayTown';
+import { MAALOT, MAALOT_ATTRIBUTION, MAALOT_NAMES, MAALOT_TOWN, maalotTerrain } from './track/maalotTrack';
 import { Track, type TrackLocation } from './track/track';
 import { deriveSetup } from './tuning/derive';
-import { STOCK, type Tune } from './tuning/tune';
+import { CARS } from './tuning/carSpec';
+import { DEFAULT_CAR, stockTune, type Tune } from './tuning/tune';
 import { el } from './ui/dom';
 import { GarageUI } from './ui/garageUI';
 import { Hud } from './ui/hud';
 import { Telemetry } from './ui/telemetry';
 
-const STORAGE_KEY = 'apex-lab-tune-v1';
+const STORAGE_KEY = 'apex-lab-tune-v2';
 
 function loadTune(): Tune {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...STOCK, ...(JSON.parse(raw) as Partial<Tune>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<Tune>;
+      const car = saved.car && saved.car in CARS ? saved.car : DEFAULT_CAR;
+      return { ...stockTune(car), ...saved, car };
+    }
   } catch {
     /* storage blocked: use stock */
   }
-  return { ...STOCK };
+  return stockTune(DEFAULT_CAR);
 }
 
 function saveTune(t: Tune): void {
@@ -77,6 +82,7 @@ class App {
   // Track
   private track = new Track(MAALOT);
   private trackScene: Scene;
+  private town: DayWorld;
   private rig: CameraRig;
   private car: CarModel;
   private ghostCar: CarModel;
@@ -101,7 +107,7 @@ class App {
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 0.9;
     root.append(this.renderer.domElement);
 
     // Reflections: one small studio environment map, dimmed at night.
@@ -112,12 +118,14 @@ class App {
     this.garage.scene.environment = env;
     this.garage.scene.environmentIntensity = 0.45;
 
-    this.trackScene = buildTrackScene(this.track, maalotScenery(this.track));
-    this.trackScene.environment = env;
-    this.trackScene.environmentIntensity = 0.18;
+    // Ma'alot by day: sun, sky, real terrain and buildings. Car paint and glass
+    // reflect the actual sky through an environment map made from it.
+    this.town = buildDayTown(this.renderer, this.track, maalotTerrain(this.track), MAALOT_TOWN, MAALOT_NAMES);
+    this.trackScene = this.town.scene;
+    this.trackScene.environment = pmrem.fromScene(this.town.skyScene, 0).texture;
+    this.trackScene.environmentIntensity = 0.9;
     this.rig = new CameraRig(1);
     this.car = new CarModel(this.tune);
-    this.car.enableHeadlights();
     this.ghostCar = new CarModel(this.tune, { ghost: true });
     this.ghostCar.root.visible = false;
     this.trackScene.add(this.car.root, this.car.shadowMesh, this.ghostCar.root);
@@ -188,14 +196,16 @@ class App {
     this.garage.controls.enabled = g;
     if (g) {
       this.renderPass.scene = this.garage.scene;
+      this.renderer.toneMappingExposure = 0.9;
       this.renderPass.camera = this.garage.camera;
       this.bloom.strength = 0.25;
       this.bloom.threshold = 0.95;
     } else {
       this.renderPass.scene = this.trackScene;
+      this.renderer.toneMappingExposure = 0.62; // bright sky: expose for daylight
       this.renderPass.camera = this.rig.camera;
-      this.bloom.strength = 0.85;
-      this.bloom.threshold = 0.82;
+      this.bloom.strength = 0.12;
+      this.bloom.threshold = 0.97;
     }
     this.resize();
   }
@@ -269,6 +279,9 @@ class App {
         case 'steeringHelp':
           this.aids.steeringHelp = !this.aids.steeringHelp;
           break;
+        case 'tractionControl':
+          this.aids.tractionControl = !this.aids.tractionControl;
+          break;
         case 'garage':
           this.setMode('garage');
           break;
@@ -323,11 +336,12 @@ class App {
     this.ghostCar.root.visible = this.timer.ghostPose(this.ghostCar.root.position, this.ghostCar.root.quaternion);
     if (this.ghostCar.root.visible) this.ghostCar.updateWheels(v);
     this.rig.update(dt, this.drawPos, this.drawRot, v.body.velocity);
+    this.town.follow(this.drawPos);
 
     this.hudClock -= dt;
     if (this.hudClock <= 0) {
       this.hudClock = 1 / 20;
-      this.hud.update(v, this.timer, { steeringHelp: this.aids.steeringHelp, camera: this.rig.mode });
+      this.hud.update(v, this.timer, { steeringHelp: this.aids.steeringHelp, tractionControl: this.aids.tractionControl, tcActive: this.aids.tractionCut > 0.05, camera: this.rig.mode });
       if (this.telemetry.visible) this.telemetry.update(v);
     }
   }

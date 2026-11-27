@@ -16,6 +16,8 @@ export interface TrackDef {
   wallOffset?: number; // m from the centreline to the barrier face
   /** Road height at each control point (m). Leave out for a flat circuit. */
   heights?: ReadonlyArray<number>;
+  /** Beyond the kerb: a gravel run-off (race circuit) or a raised town pavement. */
+  outside?: 'runoff' | 'pavement';
 }
 
 /**
@@ -42,6 +44,7 @@ export class Track implements Ground {
   readonly halfWidth: number;
   readonly kerbWidth: number;
   readonly wallOffset: number;
+  readonly outside: 'runoff' | 'pavement';
   readonly length: number;
   readonly count: number;
   readonly ds: number;
@@ -59,6 +62,7 @@ export class Track implements Ground {
     this.halfWidth = def.halfWidth ?? 7;
     this.kerbWidth = def.kerbWidth ?? 0.9;
     this.wallOffset = def.wallOffset ?? 9.4;
+    this.outside = def.outside ?? 'runoff';
     const curve = new CatmullRomCurve3(
       def.points.map(([x, z], i) => new Vector3(x, def.heights?.[i] ?? 0, z)),
       true,
@@ -185,14 +189,15 @@ export class Track implements Ground {
       const ridge = Math.sin((s / 1.2) * Math.PI) > 0 ? 0.012 : 0;
       return 0.03 + ridge;
     }
-    return -0.02;
+    // A town pavement is a 12 cm kerb step up; a circuit run-off dips slightly.
+    return this.outside === 'pavement' ? 0.12 : -0.02;
   }
 
   gripAt(lateral: number): number {
     const a = Math.abs(lateral);
     if (a <= this.halfWidth) return 1;
     if (a <= this.halfWidth + this.kerbWidth) return 0.9;
-    return 0.6;
+    return this.outside === 'pavement' ? 0.85 : 0.6;
   }
 
   private readonly loc: TrackLocation = { index: 0, s: 0, lateral: 0 };

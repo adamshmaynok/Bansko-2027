@@ -28,7 +28,7 @@ export type GarageView = 'three-quarter' | 'front' | 'side' | 'rear' | 'wheel';
 const VIEWS: Record<GarageView, { pos: [number, number, number]; target: [number, number, number] }> = {
   'three-quarter': { pos: [-4.6, 1.8, -5.2], target: [0, 0.35, 0] },
   front: { pos: [0, 0.32, -6.4], target: [0, 0.32, 0] },
-  side: { pos: [-6.2, 0.75, 0.1], target: [0, 0.35, 0.1] },
+  side: { pos: [-8.6, 0.8, 0.3], target: [0, 0.45, 0.3] },
   rear: { pos: [3.6, 1.4, 5.4], target: [0, 0.4, 0] },
   wheel: { pos: [-2.4, 0.45, -2.4], target: [-0.75, 0.3, -1.21] },
 };

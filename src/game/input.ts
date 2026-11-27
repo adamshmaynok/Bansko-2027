@@ -11,7 +11,7 @@ export interface RawInput {
   analog: boolean;
 }
 
-export type Action = 'shiftUp' | 'shiftDown' | 'gearboxMode' | 'camera' | 'reset' | 'telemetry' | 'steeringHelp' | 'garage' | 'pause';
+export type Action = 'shiftUp' | 'shiftDown' | 'gearboxMode' | 'camera' | 'reset' | 'telemetry' | 'steeringHelp' | 'tractionControl' | 'garage' | 'pause';
 
 const KEY_ACTIONS: Record<string, Action> = {
   KeyE: 'shiftUp',
@@ -21,6 +21,7 @@ const KEY_ACTIONS: Record<string, Action> = {
   KeyR: 'reset',
   KeyT: 'telemetry',
   KeyH: 'steeringHelp',
+  KeyV: 'tractionControl',
   KeyG: 'garage',
   Escape: 'pause',
   KeyP: 'pause',

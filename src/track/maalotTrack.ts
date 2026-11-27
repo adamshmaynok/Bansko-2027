@@ -1,5 +1,6 @@
 import data from './maalot.json';
 import { Terrain, type TerrainGrid } from './terrain';
+import type { TownData } from '../render/dayTown';
 import { Track, type TrackDef } from './track';
 
 /**
@@ -15,18 +16,16 @@ export const MAALOT: TrackDef = {
   name: "Ma'alot-Tarshiha",
   points: data.points as [number, number][],
   heights: data.heights,
+  outside: 'pavement',
 };
 
-export const MAALOT_ATTRIBUTION: string = data.attribution;
+/** The town's name as it appears on its own signs. */
+export const MAALOT_NAMES = { he: 'מעלות-תרשיחא', ar: 'معلوت ترشيحا', en: "Ma'alot-Tarshiha" };
 
-export function maalotScenery(track: Track): {
-  terrain: Terrain;
-  buildings: { p: [number, number][]; h: number | null }[];
-  streets: [number, number][][];
-} {
-  return {
-    terrain: new Terrain(data.terrain as TerrainGrid, track),
-    buildings: data.buildings as { p: [number, number][]; h: number | null }[],
-    streets: data.streets as [number, number][][],
-  };
+export const MAALOT_ATTRIBUTION = `${data.attribution} · Imagery: Sentinel-2 cloudless 2016 by EOX (CC BY 4.0)`;
+
+export function maalotTerrain(track: Track): Terrain {
+  return new Terrain(data.terrain as TerrainGrid, track);
 }
+
+export const MAALOT_TOWN = data as unknown as TownData;

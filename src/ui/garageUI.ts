@@ -3,7 +3,8 @@ import type { GarageView } from '../render/garageScene';
 import { analyse, type HandlingReport } from '../tuning/analysis';
 import { SECTIONS, type ControlDef } from '../tuning/controls';
 import type { AxleGeometry } from '../tuning/derive';
-import { PRESETS, STOCK, type Tune } from '../tuning/tune';
+import { CAR_ORDER, CARS, type CarId } from '../tuning/carSpec';
+import { presetsFor, stockTune, type Tune } from '../tuning/tune';
 import { el, fmt, signed } from './dom';
 
 export interface GarageCallbacks {
@@ -29,7 +30,7 @@ const METRICS: Metric[] = [
   { label: 'Max cornering grip', value: (r) => r.maxLatG, format: (v) => fmt(v, 2), unit: 'g', better: 1, digits: 2 },
   { label: 'Front axle limit', value: (r) => r.frontLimitG, format: (v) => fmt(v, 2), unit: 'g', better: 1, digits: 2 },
   { label: 'Rear axle limit', value: (r) => r.rearLimitG, format: (v) => fmt(v, 2), unit: 'g', better: 1, digits: 2 },
-  { label: 'Traction grip (rear)', value: (r) => r.tractionGrip * 100, format: (v) => fmt(v, 0), unit: '%', better: 1, digits: 0 },
+  { label: 'Traction grip', value: (r) => r.tractionGrip * 100, format: (v) => fmt(v, 0), unit: '%', better: 1, digits: 0 },
   { label: 'Braking grip', value: (r) => r.brakingGrip * 100, format: (v) => fmt(v, 0), unit: '%', better: 1, digits: 0 },
   { label: 'CG height', value: (r) => r.cgHeightMm, format: (v) => fmt(v, 0), unit: 'mm', better: -1, digits: 0 },
   { label: 'Body roll', value: (r) => r.rollGradient, format: (v) => fmt(v, 2), unit: '°/g', better: -1, digits: 2 },
@@ -48,7 +49,7 @@ const METRICS: Metric[] = [
   },
   { label: 'Track width F', value: (r) => r.setup.front.trackWidth * 1000, format: (v) => fmt(v, 0), unit: 'mm', better: 0, digits: 0 },
   { label: 'Track width R', value: (r) => r.setup.rear.trackWidth * 1000, format: (v) => fmt(v, 0), unit: 'mm', better: 0, digits: 0 },
-  { label: 'Rear wheel inertia', value: (r) => r.wheelInertiaRear, format: (v) => fmt(v, 2), unit: 'kg·m²', better: -1, digits: 2 },
+  { label: 'Driven wheel inertia', value: (r) => r.wheelInertiaRear, format: (v) => fmt(v, 2), unit: 'kg·m²', better: -1, digits: 2 },
   { label: '2nd gear at redline', value: (r) => r.speedPerGear[1], format: (v) => fmt(v, 0), unit: 'km/h', better: 0, digits: 0 },
   { label: 'Downforce at 150 km/h', value: (r) => r.downforceAt150, format: (v) => fmt(v, 0), unit: 'N', better: 1, digits: 0 },
 ];
@@ -76,7 +77,9 @@ export class GarageUI {
   readonly root: HTMLElement;
   private tune: Tune;
   private report: HandlingReport;
-  private readonly stock = analyse(STOCK);
+  private stock: HandlingReport;
+  private brandLine!: HTMLElement;
+  private carButtons = new Map<CarId, HTMLButtonElement>();
   private activeSection = SECTIONS[0].id;
   private controlsBox!: HTMLElement;
   private readout!: HTMLElement;
@@ -88,6 +91,7 @@ export class GarageUI {
   constructor(parent: HTMLElement, tune: Tune, private readonly cb: GarageCallbacks) {
     this.tune = { ...tune };
     this.report = analyse(this.tune);
+    this.stock = analyse(stockTune(this.tune.car));
     this.root = el('div.garage');
     parent.append(this.root);
     this.build();
@@ -99,8 +103,9 @@ export class GarageUI {
     return { ...this.tune };
   }
 
+  /** Which car and setup drove a lap (shown with the ghost). */
   get label(): string {
-    return this.presetLabel;
+    return `${CARS[this.tune.car].name}, ${this.presetLabel.toLowerCase()}`;
   }
 
   show(on: boolean): void {
@@ -108,12 +113,22 @@ export class GarageUI {
   }
 
   private build(): void {
+    const carBar = el('div.preset-bar', { role: 'group', 'aria-label': 'Car' });
+    for (const id of CAR_ORDER) {
+      const b = el('button.chip', { type: 'button', title: CARS[id].blurb, 'aria-pressed': String(id === this.tune.car) }, CARS[id].name);
+      b.addEventListener('click', () => this.selectCar(id));
+      this.carButtons.set(id, b);
+      carBar.append(b);
+    }
+
     const presetBar = el('div.preset-bar', { role: 'group', 'aria-label': 'Presets' });
-    for (const p of PRESETS) {
+    for (const p of presetsFor(this.tune.car)) {
       const b = el('button.chip', { type: 'button', title: p.blurb }, p.label);
       b.addEventListener('click', () => {
         this.presetLabel = p.label;
-        this.setTune({ ...p.tune }, `Preset: ${p.label}`);
+        // Presets apply on top of the car currently on the turntable.
+        const preset = presetsFor(this.tune.car).find((q) => q.id === p.id) ?? p;
+        this.setTune({ ...preset.tune }, `Preset: ${p.label}`);
       });
       presetBar.append(b);
     }
@@ -134,8 +149,14 @@ export class GarageUI {
     const top = el(
       'header.garage-top',
       {},
-      el('div.brand', {}, el('strong', {}, 'Apex Lab'), el('span', {}, 'tuning bay · KR-20 coupe')),
-      el('div.top-groups', {}, el('span.group-label', {}, 'Presets'), presetBar, el('span.group-label', {}, 'View'), viewBar),
+      el('div.brand', {}, el('strong', {}, 'Apex Lab'), (this.brandLine = el('span', {}, ''))),
+      el(
+        'div.top-groups',
+        {},
+        el('span.group-label', {}, 'Car'), carBar,
+        el('span.group-label', {}, 'Presets'), presetBar,
+        el('span.group-label', {}, 'View'), viewBar,
+      ),
     );
 
     const tabBar = el('nav.tabs', { 'aria-label': 'Tuning sections' });
@@ -170,11 +191,27 @@ export class GarageUI {
     const reset = el('button.ghost-btn', { type: 'button' }, 'Reset to stock');
     reset.addEventListener('click', () => {
       this.presetLabel = 'Stock';
-      this.setTune({ ...STOCK }, 'Reset to stock');
+      this.setTune(stockTune(this.tune.car), 'Reset to stock');
     });
     drive.append(reset, practice, race);
 
     this.root.append(top, left, right, drive);
+    this.renderBrand();
+  }
+
+  private selectCar(id: CarId): void {
+    this.presetLabel = 'Stock';
+    this.stock = analyse(stockTune(id));
+    for (const [cid, b] of this.carButtons) b.setAttribute('aria-pressed', String(cid === id));
+    this.setTune(stockTune(id), `Car: ${CARS[id].name}`);
+    this.renderBrand();
+  }
+
+  private renderBrand(): void {
+    const c = CARS[this.tune.car];
+    const peak = c.engine.torqueCurve.reduce((best, [rpm, nm]) => Math.max(best, (nm * rpm) / 9549), 0);
+    this.brandLine.textContent = `tuning bay · ${c.name} · ${Math.round(peak * 1.341)} hp · ${c.mass} kg · ${c.drive}-wheel drive`;
+    this.brandLine.title = c.blurb;
   }
 
   private setTune(t: Tune, what: string): void {

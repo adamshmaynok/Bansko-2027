@@ -31,6 +31,9 @@ function approach(cur: number, target: number, up: number, down: number, dt: num
  */
 export class DriverAids {
   steeringHelp = true;
+  /** Traction control: trims throttle when the driven wheels spin, like a modern car's TCS. */
+  tractionControl = true;
+  private tcCut = 0;
   private steer = 0;
   private throttle = 0;
   private brake = 0;
@@ -38,8 +41,13 @@ export class DriverAids {
   /** Forces brakes on (race countdown). */
   hold = false;
 
+  /** How much throttle traction control is taking away right now (0..1). */
+  get tractionCut(): number {
+    return this.tcCut;
+  }
+
   reset(): void {
-    this.steer = this.throttle = this.brake = this.handbrake = 0;
+    this.steer = this.throttle = this.brake = this.handbrake = this.tcCut = 0;
   }
 
   apply(dt: number, raw: RawInput, v: Vehicle): void {
@@ -77,9 +85,23 @@ export class DriverAids {
     }
     this.steer = approach(this.steer, target, raw.analog ? 9 : 3.2, raw.analog ? 9 : 4.5, dt);
 
+    // Traction control: if the driven tyres slip well past their peak, back the
+    // throttle off quickly, then give it back gently.
+    let throttle = pedals.throttle;
+    if (this.tractionControl) {
+      const w = v.wheels[0].driven ? [v.wheels[0], v.wheels[1]] : [v.wheels[2], v.wheels[3]];
+      const slip = Math.max(w[0].slipRatio, w[1].slipRatio);
+      // Aim a little past the tyre's peak slip, where it still drives hard.
+      const limit = w[0].axle.tyre.peakSlipRatio * 1.8;
+      const target = slip > limit ? clamp((slip - limit) / (2 * limit), 0, 0.6) : 0;
+      // Cut quickly, give back quickly: a slow recovery bogs the engine.
+      this.tcCut = target > this.tcCut ? this.tcCut + (target - this.tcCut) * Math.min(1, dt * 30) : Math.max(target, this.tcCut - 6 * dt);
+      throttle *= 1 - this.tcCut;
+    } else this.tcCut = 0;
+
     const c = v.controls;
     c.steer = this.steer;
-    c.throttle = pedals.throttle;
+    c.throttle = throttle;
     c.brake = this.hold ? 1 : pedals.brake;
     c.handbrake = this.hold ? 1 : this.handbrake;
   }

@@ -112,7 +112,7 @@ export class Vehicle {
     const r = params.rear;
     this.wheels = [new Wheel(0, f, true, -1), new Wheel(1, f, true, 1), new Wheel(2, r, false, -1), new Wheel(3, r, false, 1)];
     this.drivetrain = new Drivetrain(params.engine, params.gearbox, params.diff);
-    this.drivetrain.wheelRadius = r.tyre.radius;
+    this.drivetrain.wheelRadius = (f.driven ? f : r).tyre.radius;
   }
 
   /** Static ride height of the CG above flat ground. */

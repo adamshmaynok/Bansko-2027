@@ -4,7 +4,6 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
-  ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
   LatheGeometry,
@@ -17,79 +16,22 @@ import {
   PlaneGeometry,
   Quaternion,
   RingGeometry,
-  Shape,
   SpotLight,
   Vector2,
   Vector3,
 } from 'three';
 import type { Vehicle } from '../physics/vehicle';
-import { CAR } from '../tuning/carSpec';
 import { deriveSetup, type AxleGeometry, type DerivedSetup } from '../tuning/derive';
 import type { Tune, WheelStyle } from '../tuning/tune';
+import { buildBody, type BodyShape } from './carBody';
 import { roundelTexture, shadowTexture } from './textures';
 
-/**
- * Low-poly body for the invented KR-20 coupe: a long hood, short deck,
- * fastback roof. Built from a side profile extruded across the width.
- * Profile coordinates are (z, height above the road at stock ride height);
- * front of the car is −z.
- */
-const H0 = CAR.cgHeight; // shift profile heights into the CG-relative body frame
-const AXLE_F = -(1 - CAR.frontWeight) * CAR.wheelbase;
-const AXLE_R = CAR.frontWeight * CAR.wheelbase;
-const ARCH_R = CAR.archTopAboveGround - CAR.stockTyreRadius;
-const SILL = 0.17;
-
-function archPoints(cz: number): [number, number][] {
-  const cy = CAR.stockTyreRadius;
-  const phi0 = Math.asin((SILL - cy) / ARCH_R); // negative
-  const pts: [number, number][] = [];
-  const from = Math.PI - phi0;
-  const to = phi0;
-  const n = 14;
-  for (let i = 0; i <= n; i++) {
-    const phi = from + ((to - from) * i) / n;
-    pts.push([cz + ARCH_R * Math.cos(phi), cy + ARCH_R * Math.sin(phi)]);
-  }
-  return pts;
-}
-
-const LOWER_BODY: [number, number][] = [
-  [-2.1, 0.22], [-1.62, SILL],
-  ...archPoints(AXLE_F),
-  ...archPoints(AXLE_R),
-  [1.72, 0.18], [2.12, 0.26], [2.19, 0.4], [2.2, 0.62], [2.15, 0.84], [1.55, 0.92], [0.95, 0.94],
-  [-0.8, 0.92], [-1.3, 0.85], [-1.95, 0.76], [-2.14, 0.68], [-2.2, 0.52], [-2.18, 0.34],
-];
-
-const CABIN: [number, number][] = [
-  [-0.82, 0.9], [-0.13, 1.25], [0.55, 1.26], [1.5, 0.93], [1.42, 0.88], [-0.7, 0.88],
-];
-
-const ROOF: [number, number][] = [
-  [-0.2, 1.235], [-0.12, 1.268], [0.56, 1.278], [0.66, 1.245],
-];
-
-const BEVEL = 0.03;
-const BODY_DEPTH = CAR.bodyHalfWidth * 2 - BEVEL * 2;
-
-function extrude(points: [number, number][], width: number, bevel: number): ExtrudeGeometry {
-  const s = new Shape(points.map(([z, y]) => new Vector2(z, y - H0)));
-  const g = new ExtrudeGeometry(s, { depth: width, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 4 });
-  // Shape x → car z, extrusion → car x (centred).
-  g.rotateY(-Math.PI / 2);
-  g.translate(width / 2, 0, 0);
-  g.computeVertexNormals();
-  return g;
-}
-
-/** A thin ribbon draped along a top polyline (for stripes). */
-function ribbon(points: [number, number][], x0: number, x1: number, lift: number): BufferGeometry {
+/** A thin ribbon draped over the body along a list of (z, y) points (for stripes). */
+function ribbon(points: [number, number][], x0: number, x1: number): BufferGeometry {
   const pos: number[] = [];
   const idx: number[] = [];
   points.forEach(([z, y], i) => {
-    const yy = y - H0 + lift;
-    pos.push(x0, yy, z, x1, yy, z);
+    pos.push(x0, y, z, x1, y, z);
     if (i > 0) {
       const a = (i - 1) * 2;
       idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
@@ -103,7 +45,8 @@ function ribbon(points: [number, number][], x0: number, x1: number, lift: number
 }
 
 function paintMaterial(tune: Tune): MeshPhysicalMaterial {
-  const m = new MeshPhysicalMaterial({ color: new Color(tune.paint) });
+  // Vertex colours darken the wheel wells; everything else is the paint colour.
+  const m = new MeshPhysicalMaterial({ color: new Color(tune.paint), vertexColors: true });
   if (tune.finish === 'matte') {
     m.roughness = 0.75;
     m.metalness = 0.05;
@@ -243,8 +186,10 @@ export class CarModel {
   readonly root = new Group();
   private body = new Group();
   private wheels: WheelVisual[] = [];
-  private tailMat = new MeshBasicMaterial({ color: new Color(1.2, 0.05, 0.05) });
-  private headMat = new MeshBasicMaterial({ color: new Color(2.2, 2.2, 2.0) });
+  // Lamp lenses: glassy by day, glowing when lit (emissive).
+  private tailMat = new MeshStandardMaterial({ color: '#7d0a10', roughness: 0.15, metalness: 0.1, emissive: new Color('#ff2020'), emissiveIntensity: 0.12 });
+  private headMat = new MeshStandardMaterial({ color: '#dfe6ee', roughness: 0.06, metalness: 0.3, emissive: new Color('#fff4e0'), emissiveIntensity: 0 });
+  private shape: BodyShape | null = null;
   private shadow: Mesh;
   private lights: SpotLight[] = [];
   private readonly ghost: boolean;
@@ -252,7 +197,7 @@ export class CarModel {
 
   constructor(tune: Tune, opts: { ghost?: boolean } = {}) {
     this.root.add(this.body);
-    this.shadow = new Mesh(new PlaneGeometry(2.3, 4.9).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }));
+    this.shadow = new Mesh(new PlaneGeometry(2.3, 4.9).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: shadowTexture(), transparent: true, opacity: 0.55, depthWrite: false }));
     this.shadow.renderOrder = 1;
     this.ghost = !!opts.ghost;
     this.rebuild(tune);
@@ -269,85 +214,64 @@ export class CarModel {
     this.body.clear();
     this.wheels = [];
     const paint = paintMaterial(tune);
-    const glass = new MeshPhysicalMaterial({ color: '#0b0f16', metalness: 0.1, roughness: 0.05, clearcoat: 1 });
+    const glass = new MeshPhysicalMaterial({ color: '#141b24', metalness: 0.2, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4 });
     const trim = new MeshStandardMaterial({ color: '#111216', roughness: 0.6 });
     const carbon = new MeshStandardMaterial({ color: '#16171a', roughness: 0.35, metalness: 0.3 });
     const decal = new MeshStandardMaterial({ color: new Color(tune.liveryColor), roughness: 0.35, side: DoubleSide });
 
-    this.body.add(new Mesh(extrude(LOWER_BODY, BODY_DEPTH, BEVEL), paint));
-    this.body.add(new Mesh(extrude(CABIN, 1.4, 0.02), glass));
-    this.body.add(new Mesh(extrude(ROOF, 1.32, 0.02), paint));
+    const car = this.setup.car;
+    const shape = buildBody(car, { paint, glass, trim, tail: this.tailMat, head: this.headMat });
+    this.body.add(shape.group);
+    this.shape = shape;
+    const W = car.width / 2;
 
-    // Hide the see-through gap behind the arches.
-    for (const z of [AXLE_F, AXLE_R]) {
-      const liner = new Mesh(new BoxGeometry(1.1, 0.5, 0.7), trim);
-      liner.position.set(0, 0.42 - H0, z);
-      this.body.add(liner);
-    }
-    const floor = new Mesh(new BoxGeometry(1.5, 0.1, 3.9), trim);
-    floor.position.set(0, SILL + 0.06 - H0, 0.05);
-    this.body.add(floor);
-
-    // Lights, grille, mirrors.
-    for (const sx of [-1, 1]) {
-      const head = new Mesh(new BoxGeometry(0.38, 0.07, 0.12), this.headMat);
-      head.position.set(sx * 0.56, 0.665 - H0, -2.135);
-      head.rotation.x = 0.35;
-      this.body.add(head);
-      const mirror = new Mesh(new BoxGeometry(0.16, 0.09, 0.12), paint);
-      mirror.position.set(sx * 0.82, 0.98 - H0, -0.62);
-      this.body.add(mirror);
-    }
-    const tail = new Mesh(new BoxGeometry(1.5, 0.07, 0.04), this.tailMat);
-    tail.position.set(0, 0.74 - H0, 2.19);
-    this.body.add(tail);
-    const grille = new Mesh(new BoxGeometry(0.9, 0.12, 0.05), trim);
-    grille.position.set(0, 0.42 - H0, -2.2);
-    this.body.add(grille);
-
-    // Aero parts.
+    // Aero parts, placed from the body's own shape.
     if (tune.lip !== 'none') {
       const splitter = tune.lip === 'splitter';
-      const lipMesh = new Mesh(new BoxGeometry(splitter ? 1.84 : 1.68, splitter ? 0.025 : 0.05, splitter ? 0.36 : 0.16), carbon);
-      lipMesh.position.set(0, (splitter ? 0.19 : 0.21) - H0, splitter ? -2.16 : -2.13);
+      const lipMesh = new Mesh(new BoxGeometry(W * 2 - (splitter ? 0 : 0.12), splitter ? 0.025 : 0.05, splitter ? 0.36 : 0.16), carbon);
+      lipMesh.position.set(0, shape.bottom(0.02) + (splitter ? 0.0 : 0.02), shape.frontZ + (splitter ? 0.06 : 0.08));
+      lipMesh.castShadow = true;
       this.body.add(lipMesh);
     }
+    const deckU = 0.97;
     if (tune.wing === 'ducktail') {
-      const duck = new Mesh(new BoxGeometry(1.45, 0.025, 0.26), paint);
-      duck.position.set(0, 0.885 - H0, 2.1);
+      const duck = new Mesh(new BoxGeometry(W * 2 - 0.3, 0.025, 0.26), paint);
+      duck.position.set(0, shape.shoulder(deckU) + 0.02, shape.z(deckU));
       duck.rotation.x = 0.32;
       this.body.add(duck);
     } else if (tune.wing === 'gt') {
+      const y = shape.shoulder(0.93);
+      const z = shape.z(0.93);
       for (const sx of [-0.52, 0.52]) {
         const post = new Mesh(new BoxGeometry(0.03, 0.3, 0.14), carbon);
-        post.position.set(sx, 1.05 - H0, 1.96);
+        post.position.set(sx, y + 0.13, z);
         this.body.add(post);
       }
       const blade = new Mesh(new BoxGeometry(1.6, 0.03, 0.32), carbon);
-      blade.position.set(0, 1.21 - H0, 2.0);
+      blade.position.set(0, y + 0.29, z + 0.04);
       blade.rotation.x = -0.14;
+      blade.castShadow = true;
       this.body.add(blade);
       for (const sx of [-0.81, 0.81]) {
         const plate = new Mesh(new BoxGeometry(0.015, 0.16, 0.38), carbon);
-        plate.position.set(sx, 1.2 - H0, 2.0);
+        plate.position.set(sx, y + 0.28, z + 0.04);
         this.body.add(plate);
       }
     }
 
-    // Livery.
-    const topLine: [number, number][] = [[-2.13, 0.69], [-1.95, 0.77], [-1.3, 0.86], [-0.82, 0.93]];
-    const roofLine: [number, number][] = [[-0.18, 1.27], [-0.12, 1.3], [0.56, 1.31], [0.64, 1.28]];
-    const deckLine: [number, number][] = [[0.98, 0.95], [1.55, 0.93], [2.14, 0.86]];
+    // Livery, following the body's top line.
     if (tune.livery === 'stripes') {
-      for (const line of [topLine, roofLine, deckLine]) {
-        for (const x of [-0.27, 0.07]) this.body.add(new Mesh(ribbon(line, x, x + 0.2, BEVEL + 0.006), decal));
+      const line: [number, number][] = [];
+      for (let i = 0; i <= 60; i++) {
+        const u = 0.01 + (0.98 * i) / 60;
+        line.push([shape.z(u), shape.top(u) + 0.014]);
       }
+      for (const x of [-0.27, 0.07]) this.body.add(new Mesh(ribbon(line, x, x + 0.2), decal));
     } else if (tune.livery === 'sideline') {
       for (const sx of [-1, 1]) {
-        const band = new Mesh(new PlaneGeometry(3.1, 0.07), decal);
+        const band = new Mesh(new PlaneGeometry(car.length * 0.62, 0.07), decal);
         band.rotation.y = (sx * Math.PI) / 2;
-        band.position.set(sx * (CAR.bodyHalfWidth + 0.004), 0.56 - H0, 0.1);
-        band.rotation.z = sx * 0.04;
+        band.position.set(sx * (shape.halfWidth(0.5) + 0.016), (shape.bottom(0.5) + shape.shoulder(0.5)) / 2, shape.z(0.52));
         this.body.add(band);
       }
     } else if (tune.livery === 'roundel') {
@@ -356,7 +280,7 @@ export class CarModel {
       for (const sx of [-1, 1]) {
         const r = new Mesh(new PlaneGeometry(0.5, 0.5), m);
         r.rotation.y = (sx * Math.PI) / 2;
-        r.position.set(sx * (CAR.bodyHalfWidth + 0.004), 0.58 - H0, 0.05);
+        r.position.set(sx * (shape.halfWidth(0.48) + 0.016), (shape.bottom(0.48) + shape.shoulder(0.48)) / 2 + 0.03, shape.z(0.48));
         this.body.add(r);
       }
     }
@@ -371,15 +295,23 @@ export class CarModel {
     }
     // Headlight beams stay attached across rebuilds.
     for (const l of this.lights) this.body.add(l, l.target);
+    // Everything on the car casts a sun shadow (the ghost car does not).
+    if (!this.ghost) this.body.traverse((o) => ((o as Mesh).isMesh ? ((o as Mesh).castShadow = true) : undefined));
     if (this.ghost) this.makeGhost();
   }
 
+  /** Night: lamps glow. Day: lenses only. */
+  night = false;
+
   /** Two real spot lights for driving at night (skipped in the garage). */
   enableHeadlights(): void {
+    this.night = true;
+    this.headMat.emissiveIntensity = 2;
     if (this.lights.length) return;
     for (const sx of [-0.56, 0.56]) {
       const l = new SpotLight('#fff1dc', 60, 70, 0.42, 0.55, 1.6);
-      l.position.set(sx, 0.66 - H0, -2.2);
+      const sh = this.shape;
+      l.position.set(sx, sh ? sh.shoulder(0.02) - 0.08 : 0.2, sh ? sh.frontZ - 0.05 : -2.2);
       l.target.position.set(sx * 1.6, -0.8, -20);
       this.lights.push(l);
       this.body.add(l, l.target);
@@ -387,7 +319,7 @@ export class CarModel {
   }
 
   setBrakeLights(on: boolean): void {
-    this.tailMat.color.setRGB(on ? 4 : 1.2, 0.05, 0.05);
+    this.tailMat.emissiveIntensity = on ? 2.2 : this.night ? 0.8 : 0.12;
   }
 
   setPose(position: Vector3, orientation: Quaternion): void {

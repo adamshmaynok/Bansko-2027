@@ -80,7 +80,7 @@ export function buildTrackScene(track: Track, scenery?: Scenery): Scene {
 }
 
 /** A ribbon along the track between two lateral offsets, following the road height. */
-function strip(track: Track, l0: number, l1: number, uSpan: number, vSpan: number, mat: MeshStandardMaterial, cols: number): Mesh {
+export function strip(track: Track, l0: number, l1: number, uSpan: number, vSpan: number, mat: MeshStandardMaterial, cols: number): Mesh {
   const step = 2;
   const rows = Math.ceil(track.count / step) + 1;
   const pos = new Float32Array(rows * (cols + 1) * 3);
