@@ -30,6 +30,19 @@ git add -A && git commit -m "Describe the change" && git push
 
 ## The cars
 
+**Škoda Octavia RS (2020)** uses a real 3D model, with real specs: 2.0 TSI,
+245 PS, 370 N·m, 7-speed DSG, front-wheel drive. It does 0–100 km/h in 6.9 s
+in the game (6.7 s real). The model's body is scaled to the real wheelbase,
+and its wheels are swapped for the game's physics wheels
+(`src/render/carModels.ts`).
+
+This work is based on "low-poly Škoda Octavia RS 2020"
+(https://sketchfab.com/3d-models/low-poly-skoda-octavia-rs-2020-d567807ce57e415ba9a1ffdf07e0cf5b)
+by D_U (https://sketchfab.com/DU1701), licensed under CC-BY-4.0
+(http://creativecommons.org/licenses/by/4.0/). Škoda's name and design
+belong to Škoda; this is a free, non-commercial fan project.
+
+
 | Car in the game | Modelled on | Drive | Power | Mass | 0–100 km/h in the game (real) |
 | --- | --- | --- | --- | --- | --- |
 | Family liftback 1.4T | 2018 Škoda Octavia 1.4 TSI | front | 150 hp turbo four | 1,400 kg | 8.8 s (8.2 s) |

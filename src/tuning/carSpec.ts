@@ -10,7 +10,7 @@ import type { Tune } from './tune';
  * real cars (see README); they carry no brand names or badges. The KR-20 is
  * the original invented coupe.
  */
-export type CarId = 'liftback' | 'hothatch' | 'v6coupe' | 'kr20';
+export type CarId = 'octavia' | 'liftback' | 'hothatch' | 'v6coupe' | 'kr20';
 export type Drive = 'front' | 'rear';
 
 export interface TyreCompound {
@@ -91,6 +91,46 @@ const LOOKS = {
 } as const;
 
 export const CARS: Record<CarId, CarSpec> = {
+  octavia: {
+    id: 'octavia',
+    name: 'Škoda Octavia RS (2020)',
+    blurb: 'Real car: 2.0 TSI, 245 PS, 370 N·m, 7-speed DSG, front-wheel drive with electronic limited-slip diff. 3D model "low-poly Škoda Octavia RS 2020" by D_U (CC BY 4.0).',
+    drive: 'front',
+    mass: 1520, // 1,445 kg kerb + driver
+    frontWeight: 0.61,
+    wheelbase: 2.686,
+    baseTrackFront: 1.541,
+    baseTrackRear: 1.535,
+    stockOffset: 0.049,
+    cgHeight: 0.54,
+    inertia: { pitch: 2350, yaw: 2500, roll: 530 },
+    length: 4.689,
+    width: 1.829,
+    height: 1.457,
+    suspension: SUSPENSION,
+    engine: {
+      torqueCurve: [[700, 200], [1600, 370], [4300, 370], [5000, 350], [6000, 295], [6500, 265], [7000, 160]],
+      idleRpm: 750, redlineRpm: 6500, limiterRpm: 6700, inertia: 0.17, frictionTorque: 16, frictionPerRpm: 0.0052,
+    },
+    gearbox: {
+      // 7-speed DSG: quick, overlapping shifts.
+      ratios: [3.56, 2.53, 1.68, 1.12, 0.89, 0.73, 0.61], reverse: 3.4, finalDrive: 3.88, shiftTime: 0.08,
+      upshiftRpm: 6300, downshiftRpm: 2300, clutchCapacity: 560, efficiency: 0.9,
+    },
+    brakes: { front: 2200, rear: 1100, handbrake: 2000 },
+    steeringLock: 33 * DEG,
+    dragArea: 0.63,
+    rollingResistance: 0.011,
+    tyre: PERFORMANCE,
+    stock: {
+      ...LOOKS,
+      rideHeightF: 0, rideHeightR: 0, camberF: -0.8, camberR: -1.3, offsetF: 49, offsetR: 49,
+      rimDiameter: 18, rimWidthF: 7.5, rimWidthR: 7.5, tyreWidthF: 225, tyreWidthR: 225, tyreAspectF: 40, tyreAspectR: 40,
+      springF: 30, springR: 27, damperF: 8, damperR: 7, arbF: 20, arbR: 12, toeF: 0.1, toeR: 0.2,
+      diff: 'lsd', lsdPower: 0.4, lsdCoast: 0.1, lsdPreload: 20,
+      wheelStyle: 'fivespoke', wheelColor: '#2b2d31', paint: '#1d4d7a', finish: 'metallic',
+    },
+  },
   liftback: {
     id: 'liftback',
     name: 'Family liftback 1.4T',
@@ -253,7 +293,7 @@ export const CARS: Record<CarId, CarSpec> = {
   },
 };
 
-export const CAR_ORDER: CarId[] = ['liftback', 'hothatch', 'v6coupe', 'kr20'];
+export const CAR_ORDER: CarId[] = ['octavia', 'liftback', 'hothatch', 'v6coupe', 'kr20'];
 
 /** Tyre radius from a size like 225/45 R17. */
 export function stockTyreRadius(car: CarSpec): number {

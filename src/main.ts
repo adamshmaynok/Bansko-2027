@@ -22,6 +22,7 @@ import { CameraRig } from './render/cameraRig';
 import { CarModel } from './render/carModel';
 import { GarageScene } from './render/garageScene';
 import { buildDayTown, type DayWorld } from './render/dayTown';
+import { MODELS } from './render/carModels';
 import { MAALOT, MAALOT_ATTRIBUTION, MAALOT_NAMES, MAALOT_TOWN, maalotTerrain } from './track/maalotTrack';
 import { Track, type TrackLocation } from './track/track';
 import { deriveSetup } from './tuning/derive';
@@ -83,6 +84,7 @@ class App {
   private track = new Track(MAALOT);
   private trackScene: Scene;
   private town: DayWorld;
+  private credit!: HTMLElement;
   private rig: CameraRig;
   private car: CarModel;
   private ghostCar: CarModel;
@@ -145,6 +147,7 @@ class App {
     this.garageUI = new GarageUI(ui, this.tune, {
       onChange: (t) => {
         this.tune = t;
+        this.updateCredit();
         saveTune(t);
         this.garage.apply(t);
       },
@@ -156,7 +159,9 @@ class App {
     this.telemetry = new Telemetry(ui);
     this.pauseMenu = this.buildPauseMenu();
     // The map data licence (ODbL) asks for visible credit.
-    ui.append(this.pauseMenu, el('div.attribution', {}, MAALOT_ATTRIBUTION));
+    this.credit = el('div.attribution', {}, MAALOT_ATTRIBUTION);
+    ui.append(this.pauseMenu, this.credit);
+    this.updateCredit();
     this.setMode('garage');
 
     window.addEventListener('resize', () => this.resize());
@@ -344,6 +349,13 @@ class App {
       this.hud.update(v, this.timer, { steeringHelp: this.aids.steeringHelp, tractionControl: this.aids.tractionControl, tcActive: this.aids.tractionCut > 0.05, camera: this.rig.mode });
       if (this.telemetry.visible) this.telemetry.update(v);
     }
+  }
+
+  /** Map credits, plus the car model's author when the chosen car uses a downloaded model (CC BY). */
+  private updateCredit(): void {
+    if (!this.credit) return;
+    const model = MODELS[this.tune.car];
+    this.credit.textContent = model ? `${MAALOT_ATTRIBUTION} · ${model.shortCredit}` : MAALOT_ATTRIBUTION;
   }
 
   private resize(): void {

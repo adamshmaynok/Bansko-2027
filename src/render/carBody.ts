@@ -41,6 +41,16 @@ export interface BodyDef {
 }
 
 export const BODIES: Record<CarId, BodyDef> = {
+  // Shown only while the real 3D model loads.
+  octavia: {
+    frontOverhang: 0.94,
+    bottom: [[0, 0.3], [0.05, 0.2], [0.15, 0.15], [0.85, 0.15], [0.95, 0.24], [1, 0.36]],
+    shoulder: [[0, 0.62], [0.02, 0.74], [0.08, 0.8], [0.2, 0.86], [0.33, 0.93], [0.6, 0.97], [0.85, 0.99], [0.95, 0.98], [0.99, 0.86], [1, 0.62]],
+    halfWidth: [[0, 0.74], [0.04, 0.86], [0.12, 0.91], [0.5, 0.914], [0.85, 0.91], [0.96, 0.87], [1, 0.77]],
+    cabin: { u0: 0.33, u1: 0.47, u2: 0.66, u3: 0.9, roof: 1.457, tumblehome: 0.8, bPillar: 0.565 },
+    lights: { headY: 0.72, headH: 0.1, tailY: 0.86, tailH: 0.1 },
+    grille: { y: 0.6, h: 0.14, w: 0.9 },
+  },
   liftback: {
     frontOverhang: 0.94,
     bottom: [[0, 0.3], [0.05, 0.2], [0.15, 0.15], [0.85, 0.15], [0.95, 0.24], [1, 0.36]],
@@ -381,7 +391,7 @@ export function buildBody(car: CarSpec, mats: Mats): BodyShape {
 
 /** A yellow number plate with a generic number. */
 let plateMat: MeshBasicMaterial | null = null;
-function plateMaterial(): MeshBasicMaterial {
+export function plateMaterial(): MeshBasicMaterial {
   if (plateMat) return plateMat;
   const c = document.createElement('canvas');
   c.width = 256;

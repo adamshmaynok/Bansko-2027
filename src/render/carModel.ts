@@ -23,7 +23,8 @@ import {
 import type { Vehicle } from '../physics/vehicle';
 import { deriveSetup, type AxleGeometry, type DerivedSetup } from '../tuning/derive';
 import type { Tune, WheelStyle } from '../tuning/tune';
-import { buildBody, type BodyShape } from './carBody';
+import { buildBody, plateMaterial, type BodyShape } from './carBody';
+import { fitModel, loadModel, MODELS } from './carModels';
 import { roundelTexture, shadowTexture } from './textures';
 
 /** A thin ribbon draped over the body along a list of (z, y) points (for stripes). */
@@ -190,6 +191,7 @@ export class CarModel {
   private tailMat = new MeshStandardMaterial({ color: '#7d0a10', roughness: 0.15, metalness: 0.1, emissive: new Color('#ff2020'), emissiveIntensity: 0.12 });
   private headMat = new MeshStandardMaterial({ color: '#dfe6ee', roughness: 0.06, metalness: 0.3, emissive: new Color('#fff4e0'), emissiveIntensity: 0 });
   private shape: BodyShape | null = null;
+  private buildToken = 0;
   private shadow: Mesh;
   private lights: SpotLight[] = [];
   private readonly ghost: boolean;
@@ -223,6 +225,34 @@ export class CarModel {
     const shape = buildBody(car, { paint, glass, trim, tail: this.tailMat, head: this.headMat });
     this.body.add(shape.group);
     this.shape = shape;
+
+    // A real 3D model, if this car has one: it replaces the hand-built body
+    // as soon as it has loaded (the wheels stay ours, driven by the physics).
+    const def = MODELS[car.id];
+    const token = ++this.buildToken;
+    if (def) {
+      loadModel(def)
+        .then((gltf) => {
+          if (token !== this.buildToken) return; // the car was changed meanwhile
+          const fitted = fitModel(gltf, def, car, { paint, glass, tail: this.tailMat, head: this.headMat });
+          this.body.remove(shape.group);
+          this.body.add(fitted.object);
+          if (this.ghost) this.makeGhost();
+          if (def.hasPlates) return;
+          // Yellow number plates on the model's own bumpers.
+          const plate = plateMaterial();
+          const yF = fitted.bottom(0.03) + 0.28;
+          const yR = fitted.bottom(0.97) + 0.42;
+          const pf = new Mesh(new PlaneGeometry(0.52, 0.11), plate);
+          pf.position.set(0, yF, fitted.surfaceZ(yF, true) - 0.008);
+          pf.rotation.y = Math.PI;
+          const pr = new Mesh(new PlaneGeometry(0.52, 0.11), plate);
+          pr.position.set(0, yR, fitted.surfaceZ(yR, false) + 0.008);
+          fitted.object.add(pf, pr);
+          if (this.ghost) this.makeGhost();
+        })
+        .catch((err) => console.warn('car model failed to load; keeping the built body', err));
+    }
     const W = car.width / 2;
 
     // Aero parts, placed from the body's own shape.

@@ -10,6 +10,7 @@ import { stockTune } from '../src/tuning/tune';
 
 /** Published 0–100 km/h figures for the real cars each model is based on (s). */
 const REFERENCE: Record<CarId, [number, number]> = {
+  octavia: [6.1, 7.6], // 2020 Octavia RS 245: ~6.7 s
   liftback: [7.6, 9.2], // ~8.2 s
   hothatch: [5.9, 7.2], // ~6.4 s
   v6coupe: [5.3, 6.6], // ~5.8 s
