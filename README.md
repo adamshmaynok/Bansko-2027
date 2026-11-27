@@ -8,6 +8,20 @@ Everything here is original: the KR-20 coupe, the Harbour Loop circuit, the
 city and the UI. The visuals are deliberately simple low-poly; the effort went
 into the vehicle model and the link from tuning to handling.
 
+**Play it online:** https://adamshmaynok.github.io/street-racer-prototype/
+(a desktop browser with a keyboard or gamepad; there are no touch controls).
+
+### Publishing updates
+
+Every push to `main` runs the tests, builds the game and republishes the site
+(`.github/workflows/deploy.yml`). If a test fails, the live site keeps the
+previous version. See the **Actions** tab on GitHub for progress, usually
+1–2 minutes.
+
+```bash
+git add -A && git commit -m "Describe the change" && git push
+```
+
 ![Garage](docs/garage.jpg)
 ![Track with telemetry](docs/track-telemetry.jpg)
 
