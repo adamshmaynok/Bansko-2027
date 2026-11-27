@@ -122,7 +122,8 @@ table.metrics tr[data-warn] th, table.metrics tr[data-warn] td:first-of-type { c
 .telemetry canvas { display: block; }
 
 /* ---------- Map credit ---------- */
-.attribution { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,0.55); pointer-events: none; white-space: nowrap; }
+.attribution { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 11px; color: rgba(255,255,255,0.75); pointer-events: none; white-space: nowrap; display: flex; align-items: center; gap: 6px; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+.google-logo { height: 16px; }
 
 /* ---------- Menus ---------- */
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(4,5,8,0.6); backdrop-filter: blur(3px); }

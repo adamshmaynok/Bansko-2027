@@ -29,3 +29,6 @@ export function maalotTerrain(track: Track): Terrain {
 }
 
 export const MAALOT_TOWN = data as unknown as TownData;
+
+/** Real elevation (m above sea level) that the game's y = 0 stands for. */
+export const MAALOT_DATUM: number = data.datum;

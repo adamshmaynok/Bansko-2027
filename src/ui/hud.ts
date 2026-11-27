@@ -26,7 +26,7 @@ export class Hud {
     this.help.append(
       ...[
         ['W / ↑', 'throttle'], ['S / ↓', 'brake (hold to reverse)'], ['A D / ← →', 'steer'], ['Space', 'handbrake'],
-        ['E / Q', 'shift up / down'], ['M', 'auto / manual'], ['H', 'steering help'], ['V', 'traction control'], ['T', 'telemetry'],
+        ['E / Q', 'shift up / down'], ['M', 'auto / manual'], ['H', 'steering help'], ['V', 'traction control'], ['K', 'Google 3D city / map city'], ['T', 'telemetry'],
         ['C', 'camera'], ['R', 'reset car'], ['G', 'garage'], ['Esc', 'pause'],
       ].map(([k, d]) => el('div', {}, el('kbd', {}, k), ` ${d}`)),
     );

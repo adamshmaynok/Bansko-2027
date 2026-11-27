@@ -59,6 +59,10 @@ export interface TownData {
 
 export interface DayWorld {
   scene: Scene;
+  /** Our map-built stand-ins (terrain, buildings, trees, side streets, lamps, pavement). */
+  standIns: Object3D[];
+  /** The drivable road plus kerbs, as one mesh (for flattening other ground under it). */
+  roadShape: Mesh;
   /** Keep the sun's shadow map centred on the car. */
   follow(target: Vector3): void;
   /** A sky-only scene, for building reflections (environment map). */
@@ -99,13 +103,10 @@ export function buildDayTown(renderer: WebGLRenderer, track: Track, terrain: Ter
   sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
 
-  scene.add(ground(terrain, data.satellite));
-  addRoad(scene, track);
+  const standIns: Object3D[] = [ground(terrain, data.satellite), dayLamps(track), streets(data.streets, terrain), houses(data.buildings, terrain), trees(track, terrain, data.greens)];
+  standIns.push(...addRoad(scene, track));
+  scene.add(...standIns);
   scene.add(railings(track));
-  scene.add(dayLamps(track));
-  scene.add(streets(data.streets, terrain));
-  scene.add(houses(data.buildings, terrain));
-  scene.add(trees(track, terrain, data.greens));
   scene.add(streetSigns(track, data.signs));
   scene.add(gantry(track, townName));
 
@@ -132,9 +133,14 @@ export function buildDayTown(renderer: WebGLRenderer, track: Track, terrain: Ter
     })
     .catch(() => undefined); // offline: keep the procedural sky
 
+  const k1 = track.halfWidth + track.kerbWidth;
+  const roadShape = strip(track, -k1, k1, 1, 1, new MeshStandardMaterial(), 6);
+
   return {
     scene,
     skyScene,
+    standIns,
+    roadShape,
     follow(target: Vector3): void {
       sun.position.copy(target).addScaledVector(sunDir, 180);
       sun.target.position.copy(target);
@@ -238,7 +244,8 @@ function loadSatellite(sat: NonNullable<TownData['satellite']>, mat: MeshStandar
 
 /* -------------------------------------------------------------------- Road -- */
 
-function addRoad(scene: Scene, track: Track): void {
+/** Adds the road and kerbs; returns the pavements (stand-ins for the real ones). */
+function addRoad(scene: Scene, track: Track): Mesh[] {
   const roadMat = new MeshStandardMaterial({ map: dayRoadTexture(), roughness: 0.9 });
   // Photo asphalt under the paint, with its normal and roughness maps (2 m tiles).
   photoImage('road_diff.jpg').then((img) => {
@@ -264,19 +271,11 @@ function addRoad(scene: Scene, track: Track): void {
   const k0 = track.halfWidth;
   const k1 = track.halfWidth + track.kerbWidth;
   const outer = track.wallOffset + 2.6;
-  const parts = [
-    road,
-    strip(track, k0, k1, 1, 2, kerbMat, 1),
-    strip(track, -k1, -k0, 1, 2, kerbMat, 1),
-    strip(track, k1, outer, 2.5, 2.5, paveMat, 2),
-    strip(track, -outer, -k1, 2.5, 2.5, paveMat, 2),
-    kerbFace(track, k1, kerbMat),
-    kerbFace(track, -k1, kerbMat),
-  ];
-  for (const p of parts) {
-    p.receiveShadow = true;
-    scene.add(p);
-  }
+  const parts = [road, strip(track, k0, k1, 1, 2, kerbMat, 1), strip(track, -k1, -k0, 1, 2, kerbMat, 1), kerbFace(track, k1, kerbMat), kerbFace(track, -k1, kerbMat)];
+  const pavements = [strip(track, k1, outer, 2.5, 2.5, paveMat, 2), strip(track, -outer, -k1, 2.5, 2.5, paveMat, 2)];
+  for (const p of [...parts, ...pavements]) p.receiveShadow = true;
+  scene.add(...parts);
+  return pavements;
 }
 
 /** The vertical face of the pavement kerb. */
