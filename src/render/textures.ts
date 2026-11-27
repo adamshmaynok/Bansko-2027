@@ -189,19 +189,26 @@ export function roundelTexture(fg: string, num: string): Texture {
 /* ---------------------------------------------------------------- Daytime ---- */
 
 /** Sunlit asphalt tile, 14 m × 28 m: white edge lines and white dashed centre line (Israeli marking). */
-export function dayRoadTexture(): Texture {
-  const [c, ctx] = canvas(512, 1024);
+export function dayRoadTexture(photo?: HTMLImageElement): Texture {
+  const [c, ctx] = canvas(1024, 2048);
+  ctx.scale(2, 2);
   const r = rng(8);
-  ctx.fillStyle = '#5a5b5e';
-  ctx.fillRect(0, 0, 512, 1024);
-  noise(ctx, 512, 1024, 92, 34, 30000, r);
+  if (photo) {
+    // Real asphalt (one photo tile ≈ 3.5 m), repeated under the paint.
+    const tile = 512 / 4;
+    for (let y = 0; y < 1024; y += tile) for (let x = 0; x < 512; x += tile) ctx.drawImage(photo, x, y, tile, tile);
+  } else {
+    ctx.fillStyle = '#5a5b5e';
+    ctx.fillRect(0, 0, 512, 1024);
+    noise(ctx, 512, 1024, 92, 34, 30000, r);
+  }
   // Worn wheel tracks are darker.
   const g = ctx.createLinearGradient(0, 0, 512, 0);
   for (const [at, a] of [[0, 0], [0.2, 0.16], [0.32, 0], [0.68, 0], [0.8, 0.16], [1, 0]] as const) g.addColorStop(at, `rgba(20,20,22,${a})`);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 1024);
-  // A few patched cracks.
-  ctx.strokeStyle = 'rgba(30,30,32,0.5)';
+  // A few patched cracks (the photo has its own).
+  ctx.strokeStyle = photo ? 'rgba(0,0,0,0)' : 'rgba(30,30,32,0.5)';
   ctx.lineWidth = 2;
   for (let i = 0; i < 14; i++) {
     ctx.beginPath();

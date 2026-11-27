@@ -8,6 +8,7 @@ import {
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
+  EquirectangularReflectionMapping,
   Fog,
   Group,
   HemisphereLight,
@@ -19,6 +20,7 @@ import {
   MeshStandardMaterial,
   Object3D,
   PCFSoftShadowMap,
+  PMREMGenerator,
   PlaneGeometry,
   Quaternion,
   Scene,
@@ -30,6 +32,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
+import { loadSkyHdr, photoImage, photoTexture } from './assets';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Terrain } from '../track/terrain';
 import type { Track } from '../track/track';
@@ -80,6 +83,7 @@ export function buildDayTown(renderer: WebGLRenderer, track: Track, terrain: Ter
 
   const scene = new Scene();
   scene.fog = new Fog("#a9c3e0", 450, 2400);
+  const sunDir = SUN_DIR.clone();
   const sky = makeSky();
   scene.add(sky);
   scene.add(new HemisphereLight('#d6e6ff', '#8b7b62', 1.4));
@@ -108,11 +112,31 @@ export function buildDayTown(renderer: WebGLRenderer, track: Track, terrain: Ter
   const skyScene = new Scene();
   skyScene.add(makeSky());
 
+  // Swap the procedural sky for the real sky photograph once it has loaded:
+  // background, reflections, sun direction and haze colour all come from it.
+  loadSkyHdr()
+    .then((hdr) => {
+      hdr.texture.mapping = EquirectangularReflectionMapping;
+      const pmrem = new PMREMGenerator(renderer);
+      scene.environment = pmrem.fromEquirectangular(hdr.texture).texture;
+      scene.environmentIntensity = 1;
+      scene.background = hdr.texture;
+      scene.remove(sky);
+      // Keep the sun a little above the photo's sun if it is very low, so streets are not all shadow.
+      sunDir.copy(hdr.sunDirection);
+      if (sunDir.y < 0.45) sunDir.setY(0.45).normalize();
+      const [r, g, b] = hdr.horizon;
+      const k = 0.55 / Math.max(r, g, b, 1e-3);
+      (scene.fog as Fog).color.setRGB(r * k, g * k, b * k);
+      pmrem.dispose();
+    })
+    .catch(() => undefined); // offline: keep the procedural sky
+
   return {
     scene,
     skyScene,
     follow(target: Vector3): void {
-      sun.position.copy(target).addScaledVector(SUN_DIR, 180);
+      sun.position.copy(target).addScaledVector(sunDir, 180);
       sun.target.position.copy(target);
     },
   };
@@ -215,9 +239,28 @@ function loadSatellite(sat: NonNullable<TownData['satellite']>, mat: MeshStandar
 /* -------------------------------------------------------------------- Road -- */
 
 function addRoad(scene: Scene, track: Track): void {
-  const road = strip(track, -track.halfWidth, track.halfWidth, 14, 28, new MeshStandardMaterial({ map: dayRoadTexture(), roughness: 0.9 }), 4);
+  const roadMat = new MeshStandardMaterial({ map: dayRoadTexture(), roughness: 0.9 });
+  // Photo asphalt under the paint, with its normal and roughness maps (2 m tiles).
+  photoImage('road_diff.jpg').then((img) => {
+    roadMat.map = dayRoadTexture(img);
+    roadMat.needsUpdate = true;
+  }).catch(() => undefined);
+  Promise.all([photoTexture('road_nor.jpg', 4, 8), photoTexture('road_rough.jpg', 4, 8)]).then(([n, r]) => {
+    roadMat.normalMap = n;
+    roadMat.roughnessMap = r;
+    roadMat.roughness = 1;
+    roadMat.needsUpdate = true;
+  }).catch(() => undefined);
+  const road = strip(track, -track.halfWidth, track.halfWidth, 14, 28, roadMat, 4);
   const kerbMat = new MeshStandardMaterial({ map: dayKerbTexture(), roughness: 0.8 });
   const paveMat = new MeshStandardMaterial({ map: pavementTexture(), roughness: 0.95 });
+  Promise.all([photoTexture('pavement_diff.jpg'), photoTexture('pavement_nor.jpg'), photoTexture('pavement_rough.jpg')]).then(([d, n, r]) => {
+    paveMat.map = d;
+    paveMat.normalMap = n;
+    paveMat.roughnessMap = r;
+    paveMat.roughness = 1;
+    paveMat.needsUpdate = true;
+  }).catch(() => undefined);
   const k0 = track.halfWidth;
   const k1 = track.halfWidth + track.kerbWidth;
   const outer = track.wallOffset + 2.6;
@@ -225,8 +268,8 @@ function addRoad(scene: Scene, track: Track): void {
     road,
     strip(track, k0, k1, 1, 2, kerbMat, 1),
     strip(track, -k1, -k0, 1, 2, kerbMat, 1),
-    strip(track, k1, outer, 2, 2, paveMat, 2),
-    strip(track, -outer, -k1, 2, 2, paveMat, 2),
+    strip(track, k1, outer, 2.5, 2.5, paveMat, 2),
+    strip(track, -outer, -k1, 2.5, 2.5, paveMat, 2),
     kerbFace(track, k1, kerbMat),
     kerbFace(track, -k1, kerbMat),
   ];
@@ -444,6 +487,10 @@ function houses(list: TownData['buildings'], terrain: Terrain): Group {
       }
       const rg = new BufferGeometry();
       rg.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+      // Planar UVs in 2.5 m units, so the clay tiles keep their real size.
+      const uv: number[] = [];
+      for (let q = 0; q < pos.length; q += 3) uv.push(pos[q] / 2.5, (pos[q + 2] + pos[q + 1] * 0.6) / 2.5);
+      rg.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
       rg.computeVertexNormals();
       tileRoofs.push(rg);
     } else {
@@ -463,18 +510,42 @@ function houses(list: TownData['buildings'], terrain: Terrain): Group {
     geo.setAttribute('position', new BufferAttribute(new Float32Array(d.pos), 3));
     geo.setAttribute('uv', new BufferAttribute(new Float32Array(d.uv), 2));
     geo.computeVertexNormals();
-    const mesh = new Mesh(geo, new MeshStandardMaterial({ map: tex[k], roughness: 0.92, side: DoubleSide }));
+    const mat = new MeshStandardMaterial({ map: tex[k], roughness: 0.92, side: DoubleSide });
+    // Real plaster or stone relief on top of the painted facade (UV unit = 12 m).
+    const stone = FACADES[k][1];
+    Promise.all([photoTexture(stone ? 'stone_nor.jpg' : 'plaster_nor.jpg', stone ? 5 : 6), photoTexture(stone ? 'stone_rough.jpg' : 'plaster_rough.jpg', stone ? 5 : 6)]).then(([n, r]) => {
+      mat.normalMap = n;
+      mat.normalScale.setScalar(stone ? 0.8 : 0.6);
+      mat.roughnessMap = r;
+      mat.needsUpdate = true;
+    }).catch(() => undefined);
+    const mesh = new Mesh(geo, mat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     g.add(mesh);
   });
   if (flatRoofs.length) {
-    const m = new Mesh(mergeGeometries(flatRoofs), new MeshStandardMaterial({ color: '#cbc6bb', roughness: 0.95, side: DoubleSide }));
+    const flatMat = new MeshStandardMaterial({ color: '#cbc6bb', roughness: 0.95, side: DoubleSide });
+    Promise.all([photoTexture('plaster_nor.jpg', 1 / 3), photoTexture('plaster_rough.jpg', 1 / 3)]).then(([n, r]) => {
+      flatMat.normalMap = n;
+      flatMat.roughnessMap = r;
+      flatMat.needsUpdate = true;
+    }).catch(() => undefined);
+    const m = new Mesh(mergeGeometries(flatRoofs), flatMat);
     m.receiveShadow = true;
     g.add(m);
   }
   if (tileRoofs.length) {
-    const m = new Mesh(mergeGeometries(tileRoofs), new MeshStandardMaterial({ color: '#b0583a', roughness: 0.8, side: DoubleSide }));
+    const roofMat = new MeshStandardMaterial({ color: '#b0583a', roughness: 0.8, side: DoubleSide });
+    Promise.all([photoTexture('roof_diff.jpg'), photoTexture('roof_nor.jpg'), photoTexture('roof_rough.jpg')]).then(([d, n, r]) => {
+      roofMat.map = d;
+      roofMat.normalMap = n;
+      roofMat.roughnessMap = r;
+      roofMat.color.set('#ffffff');
+      roofMat.roughness = 1;
+      roofMat.needsUpdate = true;
+    }).catch(() => undefined);
+    const m = new Mesh(mergeGeometries(tileRoofs), roofMat);
     m.castShadow = true;
     m.receiveShadow = true;
     g.add(m);

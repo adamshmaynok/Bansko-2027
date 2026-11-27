@@ -121,6 +121,30 @@ apartment blocks, so:
 
 The sun casts real-time shadows, and car paint and glass reflect the sky.
 
+### Free photo-scanned assets
+
+To look more real, the town uses a few CC0 (public domain) assets from
+[Poly Haven](https://polyhaven.com), listed in `public/assets/polyhaven/LICENSE.txt`:
+
+| Asset | Used for |
+| --- | --- |
+| Kloofendal 48d Partly Cloudy (Pure Sky), 2K HDRI | The sky you see; the lighting and reflections on the cars; the sun's direction (found as the brightest point of the photo, so shadows match the sky); the haze colour |
+| Asphalt 02 | Road surface: colour under the lane paint, plus normal and roughness maps |
+| Pavement 02 | Paved pavements |
+| Clay Roof Tiles 02 | Red-tiled roofs |
+| Beige Wall 001, Sandstone Blocks 05 | Surface relief on plaster and stone facades |
+
+They add about 15 MB and stream in after the game starts, so the page opens at
+once and swaps them in as they arrive.
+
+What I looked at but left out:
+- **Poly Haven's photo-scanned trees.** They are 0.3–7.8 million triangles
+  each, far too heavy for a browser game.
+- **Their street lamp.** It's 30,000 triangles, which is too costly across
+  76 lamps.
+- **Free realistic car models.** Those are almost all of real branded cars,
+  so the cars stay procedural.
+
 **Credits.**
 - Map data © OpenStreetMap contributors, available under the Open Database
   Licence (ODbL), <https://www.openstreetmap.org/copyright>.
@@ -128,7 +152,9 @@ The sun casts real-time shadows, and car paint and glass reflect the sky.
 - Imagery: Sentinel-2 cloudless 2016 by EOX IT Services GmbH,
   <https://s2maps.eu>, CC BY 4.0. Contains modified Copernicus Sentinel data.
 
-The game shows these credits at the bottom of the screen.
+- Sky, road, pavement, roof and wall textures: Poly Haven (CC0).
+
+The game shows the map and imagery credits at the bottom of the screen.
 
 ## Run it
 

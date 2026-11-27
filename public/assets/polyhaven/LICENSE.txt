@@ -1,0 +1,9 @@
+These files come from Poly Haven (https://polyhaven.com) and are CC0 (public domain).
+No attribution is required; credited here with thanks.
+
+sky_2k.hdr       Kloofendal 48d Partly Cloudy (Pure Sky)  https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+road_*.jpg       Asphalt 02                               https://polyhaven.com/a/asphalt_02
+pavement_*.jpg   Pavement 02                              https://polyhaven.com/a/pavement_02
+roof_*.jpg       Clay Roof Tiles 02                       https://polyhaven.com/a/clay_roof_tiles_02
+plaster_*.jpg    Beige Wall 001                           https://polyhaven.com/a/beige_wall_001
+stone_*.jpg      Sandstone Blocks 05                      https://polyhaven.com/a/sandstone_blocks_05
