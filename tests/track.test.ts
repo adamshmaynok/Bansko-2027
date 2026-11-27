@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { Track } from '../src/track/track';
+import { MAALOT } from '../src/track/maalotTrack';
+import { HARBOUR_LOOP, Track } from '../src/track/track';
 
-describe('track layout', () => {
-  const t = new Track();
+describe.each([HARBOUR_LOOP, MAALOT])('track layout: $name', (def) => {
+  const t = new Track(def);
   it('has drivable corners and no overlapping sections', () => {
-    console.log('length', t.length.toFixed(0), 'm; min radius', t.minRadius().toFixed(1), 'm');
+    let maxGrade = 0;
+    for (let i = 0; i < t.count; i++) maxGrade = Math.max(maxGrade, Math.abs(t.py[t.wrap(i + 5)] - t.py[i]) / (5 * t.ds));
+    console.log(def.name, 'length', t.length.toFixed(0), 'm; min radius', t.minRadius().toFixed(1), 'm; climb', (Math.max(...t.py) - Math.min(...t.py)).toFixed(0), 'm; max grade', (maxGrade * 100).toFixed(1), '%');
+    expect(maxGrade).toBeLessThan(0.16);
     expect(t.minRadius()).toBeGreaterThan(t.wallOffset + 4);
     // Any two samples more than 60 m apart along the track must be > 2 × wall offset apart in space.
     let closest = Infinity;

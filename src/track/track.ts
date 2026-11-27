@@ -2,20 +2,34 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import type { Ground, GroundSample, WallHit } from '../physics/ground';
 
 /**
- * "Harbour Loop": an invented night circuit through a port district.
- * About 1.3 km: a long start straight, a tight hairpin at the far end, a
- * fast sweeper along the water, an S-bend through the warehouses and a
- * long decreasing-radius corner back onto the straight.
- *
- * The track is a closed spline. The road is described in (s, lateral)
- * coordinates: s = metres along the centreline, lateral = metres to the
- * right of it. Height, grip and walls are all functions of (s, lateral).
+ * A circuit is a closed centreline spline plus a few widths. The road is
+ * described in (s, lateral) coordinates: s = metres along the centreline,
+ * lateral = metres to the right of it. Height, grip and walls are all
+ * functions of (s, lateral).
  */
-const CONTROL_POINTS: [number, number][] = [
-  [0, 60], [0, -120], [6, -200], [40, -250], [100, -262], [165, -245],
-  [205, -205], [210, -150], [182, -112], [160, -72], [178, -28], [238, -4],
-  [292, 40], [306, 108], [272, 162], [200, 182], [128, 168], [70, 140], [24, 108],
-];
+export interface TrackDef {
+  name: string;
+  /** Centreline control points in metres (x = east, z = south). The first point is the start line. */
+  points: ReadonlyArray<readonly [number, number]>;
+  halfWidth?: number; // m of asphalt each side of the centreline
+  kerbWidth?: number;
+  wallOffset?: number; // m from the centreline to the barrier face
+  /** Road height at each control point (m). Leave out for a flat circuit. */
+  heights?: ReadonlyArray<number>;
+}
+
+/**
+ * "Harbour Loop": the original invented circuit through a port district.
+ * About 1.3 km with a long straight, a hairpin, a fast sweeper and an S-bend.
+ */
+export const HARBOUR_LOOP: TrackDef = {
+  name: 'Harbour Loop',
+  points: [
+    [0, 60], [0, -120], [6, -200], [40, -250], [100, -262], [165, -245],
+    [205, -205], [210, -150], [182, -112], [160, -72], [178, -28], [238, -4],
+    [292, 40], [306, 108], [272, 162], [200, 182], [128, 168], [70, 140], [24, 108],
+  ],
+};
 
 export interface TrackLocation {
   index: number;
@@ -24,23 +38,29 @@ export interface TrackLocation {
 }
 
 export class Track implements Ground {
-  readonly name = 'Harbour Loop';
-  readonly halfWidth = 7; // m of asphalt each side of the centreline
-  readonly kerbWidth = 0.9;
-  readonly wallOffset = 9.4; // m from centreline to the barrier face
+  readonly name: string;
+  readonly halfWidth: number;
+  readonly kerbWidth: number;
+  readonly wallOffset: number;
   readonly length: number;
   readonly count: number;
   readonly ds: number;
   /** Centreline samples: position, unit tangent, unit right normal. */
   readonly px: Float64Array;
   readonly pz: Float64Array;
+  /** Road height of the centreline at each sample: the hills. */
+  readonly py: Float64Array;
   readonly tx: Float64Array;
   readonly tz: Float64Array;
   private hint = 0;
 
-  constructor() {
+  constructor(def: TrackDef = HARBOUR_LOOP) {
+    this.name = def.name;
+    this.halfWidth = def.halfWidth ?? 7;
+    this.kerbWidth = def.kerbWidth ?? 0.9;
+    this.wallOffset = def.wallOffset ?? 9.4;
     const curve = new CatmullRomCurve3(
-      CONTROL_POINTS.map(([x, z]) => new Vector3(x, 0, z)),
+      def.points.map(([x, z], i) => new Vector3(x, def.heights?.[i] ?? 0, z)),
       true,
       'centripetal',
     );
@@ -49,6 +69,7 @@ export class Track implements Ground {
     this.ds = this.length / this.count;
     this.px = new Float64Array(this.count);
     this.pz = new Float64Array(this.count);
+    this.py = new Float64Array(this.count);
     this.tx = new Float64Array(this.count);
     this.tz = new Float64Array(this.count);
     const p = new Vector3();
@@ -59,6 +80,7 @@ export class Track implements Ground {
       curve.getTangentAt(u, t);
       this.px[i] = p.x;
       this.pz[i] = p.z;
+      this.py[i] = p.y;
       const len = Math.hypot(t.x, t.z);
       this.tx[i] = t.x / len;
       this.tz[i] = t.z / len;
@@ -138,8 +160,23 @@ export class Track implements Ground {
     return out;
   }
 
-  /** Road surface: gentle undulation on the asphalt, ridged kerbs, a dip into the run-off. */
+  /** Centreline height at s: the hill profile, linearly interpolated between samples. */
+  baseHeight(s: number): number {
+    const f = (((s / this.ds) % this.count) + this.count) % this.count;
+    const i = Math.floor(f);
+    const k = f - i;
+    return this.py[i] + (this.py[this.wrap(i + 1)] - this.py[i]) * k;
+  }
+
+  /**
+   * Road surface: the hill profile plus gentle undulation on the asphalt,
+   * ridged kerbs and a dip into the run-off. The road is level across its width.
+   */
   heightAt(s: number, lateral: number): number {
+    return this.baseHeight(s) + this.surfaceAt(s, lateral);
+  }
+
+  private surfaceAt(s: number, lateral: number): number {
     const a = Math.abs(lateral);
     if (a <= this.halfWidth) {
       return 0.012 * Math.sin(s * 0.23 + 1.3) * Math.cos(lateral * 0.35) + 0.006 * Math.sin(s * 0.9 + lateral * 0.5);

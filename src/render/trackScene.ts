@@ -20,10 +20,14 @@ import {
   Quaternion,
   Scene,
   ShaderMaterial,
+  Shape,
+  ShapeGeometry,
   SphereGeometry,
+  Vector2,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Terrain } from '../track/terrain';
 import type { Track } from '../track/track';
 import {
   checkerTexture,
@@ -42,13 +46,20 @@ import {
  * light pools are textures, not lights, and the glow comes from the bloom
  * pass picking up emissive materials.
  */
-export function buildTrackScene(track: Track): Scene {
+/** Real-world scenery from map data: building footprints and the surrounding streets. */
+export interface Scenery {
+  buildings: { p: [number, number][]; h: number | null }[];
+  streets: [number, number][][];
+  terrain: Terrain;
+}
+
+export function buildTrackScene(track: Track, scenery?: Scenery): Scene {
   const scene = new Scene();
   scene.background = new Color('#05070d');
   scene.fog = new FogExp2('#0a0d16', 0.0042);
   scene.add(new HemisphereLight('#4a5a88', '#120d0a', 0.55));
   scene.add(sky());
-  scene.add(groundPlane());
+  scene.add(scenery ? terrainMesh(scenery.terrain) : groundPlane());
   scene.add(strip(track, -track.halfWidth, track.halfWidth, 14, 28, new MeshStandardMaterial({ map: roadTexture(), roughness: 0.82, metalness: 0 }), 4));
   const kerb = new MeshStandardMaterial({ map: kerbTexture(), roughness: 0.7 });
   scene.add(strip(track, track.halfWidth, track.halfWidth + track.kerbWidth, 1, 2, kerb, 1));
@@ -58,7 +69,12 @@ export function buildTrackScene(track: Track): Scene {
   scene.add(strip(track, -track.wallOffset, -track.halfWidth - track.kerbWidth, 2, 2, gravel, 1));
   scene.add(walls(track));
   scene.add(lamps(track));
-  scene.add(buildings(track));
+  if (scenery) {
+    scene.add(sideStreets(scenery.streets, scenery.terrain));
+    scene.add(footprints(scenery.buildings, scenery.terrain));
+  } else {
+    scene.add(buildings(track));
+  }
   scene.add(startLine(track));
   return scene;
 }
@@ -103,6 +119,34 @@ function groundPlane(): Mesh {
   return m;
 }
 
+/** The real hills: a 15 m mesh over the elevation grid. */
+function terrainMesh(terrain: Terrain): Mesh {
+  const b = terrain.bounds;
+  const step = 15;
+  const nx = Math.floor((b.x1 - b.x0) / step) + 1;
+  const nz = Math.floor((b.z1 - b.z0) / step) + 1;
+  const pos = new Float32Array(nx * nz * 3);
+  for (let j = 0; j < nz; j++) {
+    for (let i = 0; i < nx; i++) {
+      const x = b.x0 + i * step;
+      const z = b.z0 + j * step;
+      pos.set([x, terrain.heightAt(x, z), z], (j * nx + i) * 3);
+    }
+  }
+  const idx: number[] = [];
+  for (let j = 0; j < nz - 1; j++) {
+    for (let i = 0; i < nx - 1; i++) {
+      const a = j * nx + i;
+      idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return new Mesh(g, new MeshStandardMaterial({ color: '#1c1f1a', roughness: 1 }));
+}
+
 function sky(): Mesh {
   const mat = new ShaderMaterial({
     side: BackSide,
@@ -136,7 +180,7 @@ function walls(track: Track): Group {
     for (let r = 0; r < rows; r++) {
       const s = Math.min(r * step, track.count) * track.ds;
       track.point(s, side * track.wallOffset, p);
-      pos.push(p.x, -0.05, p.z, p.x, 0.95, p.z);
+      pos.push(p.x, p.y - 0.05, p.z, p.x, p.y + 0.95, p.z);
       uv.push(s / 4, 0, s / 4, 1);
     }
     const idx: number[] = [];
@@ -180,7 +224,7 @@ function lamps(track: Track): Group {
     const ix = -track.rightX(i) * side;
     const iz = -track.rightZ(i) * side;
     q.setFromAxisAngle(up, Math.atan2(ix, iz));
-    m.compose(p.setY(0), q, one);
+    m.compose(p.setY(track.baseHeight(s)), q, one);
     poles.setMatrixAt(k, m);
     heads.setMatrixAt(k, m);
     track.point(s, side * (track.wallOffset - 3.3), p);
@@ -261,6 +305,89 @@ function buildings(track: Track): Group {
   return g;
 }
 
+/** The rest of the street network, drawn as plain asphalt beyond the barriers. */
+function sideStreets(streets: [number, number][][], terrain: Terrain): Mesh {
+  const pos: number[] = [];
+  const half = 3.6;
+  for (const line of streets) {
+    for (let i = 1; i < line.length; i++) {
+      const [x0, z0] = line[i - 1];
+      const [x1, z1] = line[i];
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      if (len < 0.01) continue;
+      // Extend each segment by half a width so joints overlap without gaps.
+      const ux = (x1 - x0) / len;
+      const uz = (z1 - z0) / len;
+      const nx = -uz * half;
+      const nz = ux * half;
+      const ax = x0 - ux * half;
+      const az = z0 - uz * half;
+      const bx = x1 + ux * half;
+      const bz = z1 + uz * half;
+      const ya = terrain.heightAt(ax, az) + 0.06;
+      const yb = terrain.heightAt(bx, bz) + 0.06;
+      pos.push(ax + nx, ya, az + nz, bx + nx, yb, bz + nz, bx - nx, yb, bz - nz);
+      pos.push(ax + nx, ya, az + nz, bx - nx, yb, bz - nz, ax - nx, ya, az - nz);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.computeVertexNormals();
+  return new Mesh(g, new MeshStandardMaterial({ color: '#202126', roughness: 0.9, side: DoubleSide }));
+}
+
+/**
+ * Real building footprints, extruded. Heights come from the map where it has
+ * them; otherwise 2–5 floors, like most of the town.
+ */
+function footprints(list: Scenery['buildings'], terrain: Terrain): Group {
+  const g = new Group();
+  const r = rng(17);
+  const variants = [windowTexture(1, true), windowTexture(2, false), windowTexture(3, true)];
+  const walls: { pos: number[]; uv: number[] }[] = variants.map(() => ({ pos: [], uv: [] }));
+  const roofs: BufferGeometry[] = [];
+  for (const b of list) {
+    const pts = b.p;
+    if (pts.length < 3) continue;
+    const h = b.h ?? (2 + Math.floor(r() * 4)) * 3.2 + 0.6;
+    // Stand on the lowest corner, so hillside buildings never float.
+    const base = Math.min(...pts.map(([x, z]) => terrain.heightAt(x, z))) - 0.3;
+    const top = base + h + 0.3;
+    const w = walls[Math.floor(r() * variants.length)];
+    // Walls: one quad per edge. UVs in metres so windows keep a real size.
+    let u = r() * 24;
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, z0] = pts[i];
+      const [x1, z1] = pts[(i + 1) % pts.length];
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      w.pos.push(x0, base, z0, x1, base, z1, x1, top, z1, x0, base, z0, x1, top, z1, x0, top, z0);
+      const u0 = u / 24;
+      const u1 = (u + len) / 24;
+      const v1 = (top - base) / 48;
+      w.uv.push(u0, 0, u1, 0, u1, v1, u0, 0, u1, v1, u0, v1);
+      u += len;
+    }
+    // Roof: the footprint triangulated at the top.
+    const shape = new Shape(pts.map(([x, z]) => new Vector2(x, -z)));
+    const roof = new ShapeGeometry(shape);
+    roof.rotateX(-Math.PI / 2);
+    roof.translate(0, top, 0);
+    roofs.push(roof);
+  }
+  variants.forEach((tex, k) => {
+    const data = walls[k];
+    if (!data.pos.length) return;
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(data.pos), 3));
+    geo.setAttribute('uv', new BufferAttribute(new Float32Array(data.uv), 2));
+    geo.computeVertexNormals();
+    const mat = new MeshStandardMaterial({ color: '#23262d', roughness: 0.85, emissive: new Color('#ffffff'), emissiveMap: tex, emissiveIntensity: 1.3, side: DoubleSide });
+    g.add(new Mesh(geo, mat));
+  });
+  if (roofs.length) g.add(new Mesh(mergeGeometries(roofs), new MeshStandardMaterial({ color: '#2b2c30', roughness: 0.95, side: DoubleSide })));
+  return g;
+}
+
 function startLine(track: Track): Object3D {
   const g = new Group();
   const p = new Vector3();
@@ -271,7 +398,7 @@ function startLine(track: Track): Object3D {
   line.rotation.y = yaw;
   g.add(line);
   const frame = new Group();
-  frame.position.copy(p).setY(0);
+  frame.position.copy(p).setY(track.baseHeight(0));
   frame.rotation.y = yaw;
   const steel = new MeshStandardMaterial({ color: '#30333a', metalness: 0.6, roughness: 0.4 });
   for (const sx of [-1, 1]) {
@@ -282,7 +409,7 @@ function startLine(track: Track): Object3D {
   const beam = new Mesh(new BoxGeometry(track.wallOffset * 2 + 1.4, 1.3, 0.6), steel);
   beam.position.set(0, 6.4, 0);
   frame.add(beam);
-  const signMat = new MeshBasicMaterial({ map: signTexture('HARBOUR LOOP · START / FINISH', '#ffe2a8', '#101218', 1024, 96) });
+  const signMat = new MeshBasicMaterial({ map: signTexture(`${track.name.toUpperCase()} · START / FINISH`, '#ffe2a8', '#101218', 1024, 96) });
   signMat.color.setScalar(1.6);
   for (const dz of [-0.31, 0.31]) {
     const sign = new Mesh(new PlaneGeometry(track.wallOffset * 2, 1.0), signMat);

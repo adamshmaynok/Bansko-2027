@@ -2,11 +2,14 @@
 
 A small browser prototype for learning how car physics and a tuning garage fit
 together. You tune an invented JDM-style coupe in the garage, take it to a night
-circuit, and watch the telemetry to see why it behaves the way it does.
+street circuit through the real hills of **Ma'alot-Tarshiha**, and watch the
+telemetry to see why it behaves the way it does.
 
-Everything here is original: the KR-20 coupe, the Harbour Loop circuit, the
-city and the UI. The visuals are deliberately simple low-poly; the effort went
-into the vehicle model and the link from tuning to handling.
+The car (the KR-20 coupe), the garage and the UI are original. The circuit
+follows real streets, with real elevation and building footprints, built from
+OpenStreetMap and SRTM data (credits below). The visuals are deliberately
+simple low-poly; the effort went into the vehicle model and the link from
+tuning to handling.
 
 **Play it online:** https://adamshmaynok.github.io/street-racer-prototype/
 (a desktop browser with a keyboard or gamepad; there are no touch controls).
@@ -22,8 +25,55 @@ previous version. See the **Actions** tab on GitHub for progress, usually
 git add -A && git commit -m "Describe the change" && git push
 ```
 
+![Ma'alot-Tarshiha from above](docs/maalot-aerial.jpg)
 ![Garage](docs/garage.jpg)
 ![Track with telemetry](docs/track-telemetry.jpg)
+
+## The circuit: Ma'alot-Tarshiha
+
+The track is a 2.55 km loop on real streets:
+
+> Shlomo Sarira › Sderot 43 HaMaapilim › Sderot Jerusalem › Marva › Sderot HaNasi Ben Zvi
+
+- **Hills are real.** The road climbs 42 m, from about 504 m to 546 m above
+  sea level, with grades up to about 9 %. The heights come from SRTM elevation,
+  smoothed over about 50 m so the satellite data's noise doesn't make bumps.
+  The surrounding hills are a terrain mesh from the same data.
+- **Buildings and side streets are real** OpenStreetMap footprints. Where the
+  map has no building height, the building gets 2–5 floors.
+- **Some things are the game's, not the town's.** The 14 m road width, kerbs
+  and barriers are there so the car has room to slide. The racing line rounds
+  each junction corner to at least a ~20 m radius.
+
+### How the track was built
+
+The scripts in `scripts/` turn map data into `src/track/maalot.json`:
+
+1. **Download the town** with one OpenStreetMap API request:
+   `curl -A "street-racer-prototype" -o map.osm "https://api.openstreetmap.org/api/0.6/map?bbox=35.245,33.005,35.295,33.030"`
+2. **Fetch elevation:** `python3 scripts/fetch_elevation.py <folder>` writes
+   `<folder>/elevation.json`. It takes about 40 requests to the free
+   OpenTopoData SRTM service.
+3. **Build the track:**
+   `python3 scripts/osm_to_track.py map.osm <folder>/elevation.json scripts/maalot_route.json src/track/maalot.json`
+
+The route is stored as OpenStreetMap node IDs in `scripts/maalot_route.json`.
+It was chosen by tracing the loops formed by the main roads around each
+neighbourhood (the faces of the road graph), then rejecting any loop that
+overlaps itself or is too long or short. The script then:
+
+- smooths the corners;
+- puts the start line on the straightest 160 m;
+- samples heights along the road;
+- keeps the buildings and streets near the route.
+
+The original invented circuit, Harbour Loop, is still in `src/track/track.ts`
+(`HARBOUR_LOOP`).
+
+**Credits.** Map data © OpenStreetMap contributors, available under the Open
+Database Licence (ODbL), <https://www.openstreetmap.org/copyright>. Elevation:
+NASA SRTM, via OpenTopoData. The game shows the map credit at the bottom of
+the screen.
 
 ## Run it
 
@@ -196,15 +246,19 @@ numbers moved.
 
 ### Does it actually change the driving?
 
-`npm test` drives a simple robot around Harbour Loop with each preset, pacing
-corners at 85 % of the garage estimate:
+`npm test` drives a simple robot around Ma'alot-Tarshiha with each preset,
+pacing corners at 75 % of the garage estimate. If it gets wedged against a
+barrier, it puts the car back on the road like a player pressing R.
 
-| Preset | Garage max lat g | Robot best lap | 0–100 km/h |
-| --- | --- | --- | --- |
-| Stock | 0.94 | 54.1 s | 6.5 s |
-| Street grip | 0.99 | 52.7 s | 6.1 s |
-| Drift | 0.92 | 54.4 s | 6.5 s |
-| Show stance | 0.68 | 65.5 s | 10.2 s |
+| Preset | Garage max lat g | Robot best lap | Barrier hits | 0–100 km/h |
+| --- | --- | --- | --- | --- |
+| Street grip | 0.99 | 108.6 s | 0 | 6.1 s |
+| Stock | 0.94 | 111.0 s | 0 | 6.5 s |
+| Drift | 0.92 | 111.5 s | 0 | 6.5 s |
+| Show stance | 0.68 | 193.6 s | 23 | 10.2 s |
+
+The slammed Show stance car rides on its bump stops over the real crests and
+dips, so it loses grip exactly where the hills load and unload the suspension.
 
 Other checks in the tests:
 
@@ -225,7 +279,9 @@ Other checks in the tests:
 | Engine, clutch, gearbox, differential | `src/physics/drivetrain.ts` |
 | Physics rate | `src/physics/constants.ts` (`PHYSICS_HZ`) |
 | Steering help, pedal ramps | `src/game/driverAids.ts` |
-| Track layout (spline points), bumps, kerbs, walls | `src/track/track.ts` |
+| Track surface: bumps, kerbs, walls, widths | `src/track/track.ts` |
+| Ma'alot route, corner smoothing, height smoothing | `scripts/maalot_route.json`, `scripts/osm_to_track.py` |
+| Hills around the circuit (blend near the road) | `src/track/terrain.ts` |
 
 In dev builds the app is exposed as `window.apex`. For example, run
 `apex.vehicle.wheels[2]` in the browser console to inspect the rear-left wheel live.
@@ -236,11 +292,12 @@ In dev builds the app is exposed as `window.apex`. For example, run
 src/
   physics/   rigid body, tyre, drivetrain, vehicle, ground interface (no DOM, no three.js scene)
   tuning/    car spec, tune + presets, derive (tune → physics), analysis (handling readout)
-  track/     Harbour Loop spline, (s, lateral) queries, surface and walls
-  render/    night city, garage, car and wheel models, camera
+  track/     circuits (Ma'alot-Tarshiha data, Harbour Loop), (s, lateral) queries, hills, terrain
+  render/    night town, garage, car and wheel models, camera
   game/      input, driver aids, lap timer + ghost
   ui/        garage panels, HUD, telemetry canvas
 tests/       physics, track, lap and drift checks
+scripts/     OpenStreetMap + elevation → track file
 ```
 
 ## Known simplifications
@@ -249,8 +306,10 @@ tests/       physics, track, lap and drift checks
 - No suspension geometry beyond a camber-gain coefficient: no roll centres,
   bump steer or caster.
 - Brakes have no ABS, and the engine has no turbo lag.
-- Walls are the only collisions, and the road surface is a height field.
+- Walls are the only collisions, and the road surface is a height field. The
+  road is level across its width; the real streets' camber and cross-slope
+  aren't modelled.
 - The garage readout is steady-state only. Toe, the diff and damping show up
   only when you drive.
-- One car, one track, no AI opponents. The ghost of your best lap is the
-  opponent, and it remembers which setup drove it.
+- One car, no AI opponents. The ghost of your best lap is the opponent, and it
+  remembers which setup drove it.

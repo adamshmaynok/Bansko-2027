@@ -14,7 +14,7 @@ export class Hud {
   private chips = el('div.chips');
   private help = el('div.keys');
 
-  constructor(parent: HTMLElement) {
+  constructor(parent: HTMLElement, private readonly trackName: string) {
     const revBar = el('div.rev-bar', {}, this.revFill, el('div.rev-red'));
     const dash = el(
       'div.dash',
@@ -59,7 +59,7 @@ export class Hud {
     const lapLabel = timer.mode === 'race' ? `Lap ${Math.min(timer.lap, timer.totalLaps)} / ${timer.totalLaps}` : timer.lap === 0 ? 'Out lap' : `Lap ${timer.lap}`;
     const delta = timer.lastLapDelta;
     const lapNodes = [
-      el('div.lap-mode', {}, timer.mode === 'race' ? '3-lap race' : 'Practice', ' · Harbour Loop'),
+      el('div.lap-mode', {}, timer.mode === 'race' ? '3-lap race' : 'Practice', ` · ${this.trackName}`),
       el('div.lap-title', {}, lapLabel),
       el('div.lap-now', {}, timer.timing ? formatTime(timer.lapTime) : formatTime(null)),
       el('dl', {},

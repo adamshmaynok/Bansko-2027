@@ -22,6 +22,7 @@ import { CameraRig } from './render/cameraRig';
 import { CarModel } from './render/carModel';
 import { GarageScene } from './render/garageScene';
 import { buildTrackScene } from './render/trackScene';
+import { MAALOT, MAALOT_ATTRIBUTION, maalotScenery } from './track/maalotTrack';
 import { Track, type TrackLocation } from './track/track';
 import { deriveSetup } from './tuning/derive';
 import { STOCK, type Tune } from './tuning/tune';
@@ -74,7 +75,7 @@ class App {
   private garageUI: GarageUI;
 
   // Track
-  private track = new Track();
+  private track = new Track(MAALOT);
   private trackScene: Scene;
   private rig: CameraRig;
   private car: CarModel;
@@ -111,7 +112,7 @@ class App {
     this.garage.scene.environment = env;
     this.garage.scene.environmentIntensity = 0.45;
 
-    this.trackScene = buildTrackScene(this.track);
+    this.trackScene = buildTrackScene(this.track, maalotScenery(this.track));
     this.trackScene.environment = env;
     this.trackScene.environmentIntensity = 0.18;
     this.rig = new CameraRig(1);
@@ -143,10 +144,11 @@ class App {
       onView: (v) => this.garage.setView(v),
       onSpin: () => this.garage.toggleSpin(),
     });
-    this.hud = new Hud(ui);
+    this.hud = new Hud(ui, this.track.name);
     this.telemetry = new Telemetry(ui);
     this.pauseMenu = this.buildPauseMenu();
-    ui.append(this.pauseMenu);
+    // The map data licence (ODbL) asks for visible credit.
+    ui.append(this.pauseMenu, el('div.attribution', {}, MAALOT_ATTRIBUTION));
     this.setMode('garage');
 
     window.addEventListener('resize', () => this.resize());
