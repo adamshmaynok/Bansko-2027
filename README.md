@@ -121,41 +121,13 @@ apartment blocks, so:
 
 The sun casts real-time shadows, and car paint and glass reflect the sky.
 
-### Google's real 3D city (optional)
+### Google's real 3D city (paused)
 
-With a Google Maps Platform key, the game streams **Google Photorealistic 3D
-Tiles**: the real photographed buildings, trees and streets of Ma'alot.
-Press **K** while driving to switch between Google's city and our own city
-built from map data. How it fits together (`src/render/googleCity.ts`):
-
-- **Placement.** The tiles are re-centred on the game's origin (33.0175° N,
-  35.27° E) and turned to match the game's axes.
-- **Height.** The game measures the difference between Google's street and
-  ours straight down along the road, then shifts the city so they meet.
-  (SRTM heights are above sea level; Google's are above the WGS84
-  ellipsoid, about 19 m higher here.)
-- **The road.** Our road stays the drivable surface, and Google's mesh is
-  flattened under it. Parked cars or trees in the photographs never stick up
-  through it.
-- **Credits.** Google's logo and data credits show at the bottom of the
-  screen, as their terms require.
-
-To turn it on:
-
-1. **Create a key.** In Google Cloud Console, create a project with billing,
-   enable **Map Tiles API**, and create an API key.
-2. **Restrict the key.** Allow only *Map Tiles API*, and only these websites:
-   `http://localhost:5180/*` and `https://adamshmaynok.github.io/*`. A
-   browser key ends up in the page's code, so these restrictions are what
-   protect it.
-3. **Cap the usage.** Set a daily quota (Map Tiles API → Quotas) and a budget
-   alert, so a popular day can't surprise you.
-4. **Locally:** create `.env.local` in the project folder containing
-   `VITE_GOOGLE_MAPS_KEY=your-key`. It is git-ignored.
-5. **Online:** add a repository secret named `VITE_GOOGLE_MAPS_KEY`, then
-   push or re-run the Deploy workflow.
-
-Without a key, nothing changes: the game uses its own city.
+An experiment streamed Google Photorealistic 3D Tiles around the circuit
+(`src/render/googleCity.ts`). It isn't wired into the game for now. Where the
+street is cut into the hillside, the real terrain kept colliding with the
+game's road, and it could crash. The code stays in the repository for a later
+attempt; the build no longer includes a Google key.
 
 ### Free photo-scanned assets
 
@@ -216,7 +188,6 @@ the vehicle, tyre, drivetrain and rigid body are all in `src/physics/` for you t
 | M | Automatic / manual gearbox |
 | H | Steering help on/off (see below) |
 | V | Traction control on/off |
-| K | Google 3D city / map-built city (when a Google key is set) |
 | T | Telemetry overlay |
 | C | Camera: chase, far chase, bonnet, wheel view |
 | R | Put the car back on the road |

@@ -22,8 +22,7 @@ import { CameraRig } from './render/cameraRig';
 import { CarModel } from './render/carModel';
 import { GarageScene } from './render/garageScene';
 import { buildDayTown, type DayWorld } from './render/dayTown';
-import { MAALOT, MAALOT_ATTRIBUTION, MAALOT_DATUM, MAALOT_NAMES, MAALOT_TOWN, maalotTerrain } from './track/maalotTrack';
-import { GoogleCity, googleKey } from './render/googleCity';
+import { MAALOT, MAALOT_ATTRIBUTION, MAALOT_NAMES, MAALOT_TOWN, maalotTerrain } from './track/maalotTrack';
 import { Track, type TrackLocation } from './track/track';
 import { deriveSetup } from './tuning/derive';
 import { CARS } from './tuning/carSpec';
@@ -84,10 +83,6 @@ class App {
   private track = new Track(MAALOT);
   private trackScene: Scene;
   private town: DayWorld;
-  private google: GoogleCity | null = null;
-  private useGoogle = false;
-  private credit!: HTMLElement;
-  private creditClock = 0;
   private rig: CameraRig;
   private car: CarModel;
   private ghostCar: CarModel;
@@ -129,13 +124,6 @@ class App {
     this.trackScene = this.town.scene;
     this.trackScene.environment = pmrem.fromScene(this.town.skyScene, 0).texture;
     this.trackScene.environmentIntensity = 0.9;
-    // The real city from Google's 3D tiles, if a key is configured.
-    const key = googleKey();
-    if (key) {
-      this.google = new GoogleCity(key, this.track, MAALOT_DATUM, this.town.roadShape);
-      this.trackScene.add(this.google.root);
-      this.setCity(true);
-    }
     this.rig = new CameraRig(1);
     this.car = new CarModel(this.tune);
     this.ghostCar = new CarModel(this.tune, { ghost: true });
@@ -168,9 +156,7 @@ class App {
     this.telemetry = new Telemetry(ui);
     this.pauseMenu = this.buildPauseMenu();
     // The map data licence (ODbL) asks for visible credit.
-    this.credit = el('div.attribution', {}, MAALOT_ATTRIBUTION);
-    ui.append(this.pauseMenu, this.credit);
-    this.updateCredit();
+    ui.append(this.pauseMenu, el('div.attribution', {}, MAALOT_ATTRIBUTION));
     this.setMode('garage');
 
     window.addEventListener('resize', () => this.resize());
@@ -296,9 +282,6 @@ class App {
         case 'tractionControl':
           this.aids.tractionControl = !this.aids.tractionControl;
           break;
-        case 'city':
-          if (this.google) this.setCity(!this.useGoogle);
-          break;
         case 'garage':
           this.setMode('garage');
           break;
@@ -354,15 +337,6 @@ class App {
     if (this.ghostCar.root.visible) this.ghostCar.updateWheels(v);
     this.rig.update(dt, this.drawPos, this.drawRot, v.body.velocity);
     this.town.follow(this.drawPos);
-    if (this.google && this.useGoogle) {
-      this.google.update(this.rig.camera, this.renderer, this.drawPos);
-      if (!this.google.working) this.setCity(false); // bad key or no billing: fall back
-    }
-    this.creditClock -= dt;
-    if (this.creditClock <= 0) {
-      this.creditClock = 0.5;
-      this.updateCredit();
-    }
 
     this.hudClock -= dt;
     if (this.hudClock <= 0) {
@@ -370,28 +344,6 @@ class App {
       this.hud.update(v, this.timer, { steeringHelp: this.aids.steeringHelp, tractionControl: this.aids.tractionControl, tcActive: this.aids.tractionCut > 0.05, camera: this.rig.mode });
       if (this.telemetry.visible) this.telemetry.update(v);
     }
-  }
-
-  /** Google's photographed city, or our own city built from map data. */
-  private setCity(google: boolean): void {
-    this.useGoogle = google && !!this.google;
-    if (this.google) this.google.root.visible = this.useGoogle;
-    for (const o of this.town.standIns) o.visible = !this.useGoogle;
-    this.updateCredit();
-  }
-
-  /** Map credits; with Google's city, their logo and data providers (required by their terms). */
-  private updateCredit(): void {
-    if (!this.credit) return; // the UI is built after the city
-    if (!this.useGoogle || !this.google) {
-      this.credit.replaceChildren(MAALOT_ATTRIBUTION);
-      return;
-    }
-    const g = this.google.attributions();
-    const parts: (Node | string)[] = [];
-    if (g.logo) parts.push(el('img.google-logo', { src: g.logo, alt: 'Google' }));
-    parts.push(`${g.text ? `${g.text} · ` : ''}Road and kerbs: OpenStreetMap contributors (ODbL)`);
-    this.credit.replaceChildren(...parts);
   }
 
   private resize(): void {

@@ -27,11 +27,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-        env:
-          # Optional: the Google Maps Platform key for the real 3D city.
-          # Set it under Settings → Secrets and variables → Actions. Without it the
-          # game uses its own city built from OpenStreetMap data.
-          VITE_GOOGLE_MAPS_KEY: ${{ secrets.VITE_GOOGLE_MAPS_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
