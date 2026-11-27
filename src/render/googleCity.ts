@@ -90,10 +90,18 @@ export class GoogleCity {
       const s = L.s + k * 12;
       this.track.point(s, 0, p);
       this.raycaster.set(new Vector3(p.x, p.y + 80, p.z), new Vector3(0, -1, 0));
-      const hit = this.raycaster.intersectObject(this.tiles.group, true)[0];
-      if (hit) deltas.push(hit.point.y - this.track.baseHeight(s));
+      // Use the first hit that is plausibly the street: our start height is
+      // already right to within metres, so anything far off is a coarse,
+      // low-detail tile that has not been refined yet.
+      for (const hit of this.raycaster.intersectObject(this.tiles.group, true)) {
+        const d = hit.point.y - this.track.baseHeight(s);
+        if (Math.abs(d) < 40) {
+          deltas.push(d);
+          break;
+        }
+      }
     }
-    if (deltas.length < 5) {
+    if (deltas.length < 7) {
       this.settled = false; // not enough of the street loaded yet; try after the next batch
       return;
     }

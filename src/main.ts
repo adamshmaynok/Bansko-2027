@@ -170,6 +170,7 @@ class App {
     // The map data licence (ODbL) asks for visible credit.
     this.credit = el('div.attribution', {}, MAALOT_ATTRIBUTION);
     ui.append(this.pauseMenu, this.credit);
+    this.updateCredit();
     this.setMode('garage');
 
     window.addEventListener('resize', () => this.resize());
@@ -381,6 +382,7 @@ class App {
 
   /** Map credits; with Google's city, their logo and data providers (required by their terms). */
   private updateCredit(): void {
+    if (!this.credit) return; // the UI is built after the city
     if (!this.useGoogle || !this.google) {
       this.credit.replaceChildren(MAALOT_ATTRIBUTION);
       return;
