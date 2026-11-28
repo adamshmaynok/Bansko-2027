@@ -23,6 +23,7 @@ import { CarModel } from './render/carModel';
 import { GarageScene } from './render/garageScene';
 import { buildDayTown, type DayWorld } from './render/dayTown';
 import { MODELS } from './render/carModels';
+import { CarAudio } from './audio/carAudio';
 import { MAALOT, MAALOT_ATTRIBUTION, MAALOT_NAMES, MAALOT_TOWN, maalotTerrain } from './track/maalotTrack';
 import { Track, type TrackLocation } from './track/track';
 import { deriveSetup } from './tuning/derive';
@@ -85,6 +86,7 @@ class App {
   private trackScene: Scene;
   private town: DayWorld;
   private credit!: HTMLElement;
+  private audio = new CarAudio();
   private rig: CameraRig;
   private car: CarModel;
   private ghostCar: CarModel;
@@ -189,6 +191,8 @@ class App {
   private setPaused(p: boolean): void {
     this.paused = p;
     this.pauseMenu.hidden = !p;
+    if (p) this.audio.suspend();
+    else if (this.mode === 'drive') this.audio.start();
     if (p) (this.pauseMenu.querySelector('button') as HTMLButtonElement | null)?.focus();
   }
 
@@ -199,6 +203,8 @@ class App {
     this.hud.show(!g);
     this.telemetry.show(!g && this.telemetry.visible);
     this.garage.controls.enabled = g;
+    if (g) this.audio.suspend();
+    else this.audio.start(); // called from the Drive click: browsers only allow sound after a user gesture
     if (g) {
       this.renderPass.scene = this.garage.scene;
       this.renderer.toneMappingExposure = 0.9;
@@ -224,6 +230,7 @@ class App {
     const automatic = this.vehicle.drivetrain.automatic;
     this.vehicle = new Vehicle(deriveSetup(this.tune).params);
     this.vehicle.drivetrain.automatic = automatic;
+    this.audio.setVoice(CARS[this.tune.car].sound);
     const startS = mode === 'race' ? 4 : this.track.length - 70;
     this.placeCar(startS);
     this.timer.start(mode, startS, this.garageUI.label);
@@ -287,6 +294,9 @@ class App {
         case 'tractionControl':
           this.aids.tractionControl = !this.aids.tractionControl;
           break;
+        case 'mute':
+          this.audio.toggleMute();
+          break;
         case 'garage':
           this.setMode('garage');
           break;
@@ -302,6 +312,7 @@ class App {
 
     if (this.mode === 'garage') {
       this.garage.update(dt);
+      this.garage.car.syncPaint();
     } else {
       if (!this.paused) this.simulate(dt);
       this.drawTrack(dt);
@@ -335,6 +346,7 @@ class App {
     this.drawPos.lerpVectors(this.prevPos, v.body.position, alpha);
     this.drawRot.slerpQuaternions(this.prevRot, v.body.orientation, alpha);
     this.car.setPose(this.drawPos, this.drawRot);
+    this.car.syncPaint();
     this.car.updateWheels(v);
     this.car.setBrakeLights(v.controls.brake > 0.1);
     this.car.placeShadow(this.track.heightAt(this.loc.s, this.loc.lateral));
@@ -342,11 +354,12 @@ class App {
     if (this.ghostCar.root.visible) this.ghostCar.updateWheels(v);
     this.rig.update(dt, this.drawPos, this.drawRot, v.body.velocity);
     this.town.follow(this.drawPos);
+    this.audio.update(v, dt);
 
     this.hudClock -= dt;
     if (this.hudClock <= 0) {
       this.hudClock = 1 / 20;
-      this.hud.update(v, this.timer, { steeringHelp: this.aids.steeringHelp, tractionControl: this.aids.tractionControl, tcActive: this.aids.tractionCut > 0.05, camera: this.rig.mode });
+      this.hud.update(v, this.timer, { steeringHelp: this.aids.steeringHelp, tractionControl: this.aids.tractionControl, tcActive: this.aids.tractionCut > 0.05, camera: this.rig.mode, muted: this.audio.muted });
       if (this.telemetry.visible) this.telemetry.update(v);
     }
   }

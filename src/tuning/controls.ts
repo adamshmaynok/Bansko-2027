@@ -1,10 +1,11 @@
 import type { NumericKey, Tune } from './tune';
+import { SWATCHES } from '../render/paintJob';
 
 /** Garage controls: label, range, unit, and one line on what it does to the physics. */
 export type ControlDef =
   | { kind: 'range'; key: NumericKey; label: string; min: number; max: number; step: number; unit: string; hint: string }
   | { kind: 'select'; key: keyof Tune; label: string; options: { value: string; label: string }[]; hint: string }
-  | { kind: 'color'; key: keyof Tune; label: string; hint: string };
+  | { kind: 'color'; key: keyof Tune; label: string; hint: string; swatches?: [string, string][] };
 
 export interface Section {
   id: string;
@@ -95,8 +96,109 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    id: 'paint',
+    title: 'Paint & vinyl',
+    controls: [
+      { kind: 'color', key: 'paint', label: 'Paint colour', hint: 'Pick a factory colour or any colour you like.', swatches: SWATCHES },
+      {
+        kind: 'select', key: 'finish', label: 'Finish',
+        options: [
+          { value: 'gloss', label: 'Gloss' },
+          { value: 'metallic', label: 'Metallic' },
+          { value: 'pearl', label: 'Pearl (colour shift)' },
+          { value: 'satin', label: 'Satin' },
+          { value: 'matte', label: 'Matte' },
+          { value: 'chrome', label: 'Chrome wrap' },
+        ],
+        hint: 'How the paint reflects light.',
+      },
+      {
+        kind: 'select', key: 'roof', label: 'Roof',
+        options: [
+          { value: 'body', label: 'Body colour' },
+          { value: 'black', label: 'Black (two-tone)' },
+          { value: 'white', label: 'White (two-tone)' },
+          { value: 'vinyl', label: 'Vinyl colour 1' },
+        ],
+        hint: 'A contrasting roof, as on many sporty trims.',
+      },
+      {
+        kind: 'select', key: 'livery', label: 'Vinyl',
+        options: [
+          { value: 'none', label: 'None' },
+          { value: 'stripes', label: 'Twin racing stripes' },
+          { value: 'sideline', label: 'Side line' },
+          { value: 'hockey', label: 'Hockey stick' },
+          { value: 'fade', label: 'Fade with slashes' },
+          { value: 'checker', label: 'Chequered flag' },
+          { value: 'splash', label: 'Paint splash' },
+          { value: 'roundel', label: 'Race number' },
+        ],
+        hint: 'Graphics wrapped onto the body from the side and from above.',
+      },
+      { kind: 'color', key: 'liveryColor', label: 'Vinyl colour 1', hint: 'Main vinyl colour.', swatches: SWATCHES },
+      { kind: 'color', key: 'liveryColor2', label: 'Vinyl colour 2', hint: 'Outlines and accents.', swatches: SWATCHES },
+      { kind: 'range', key: 'windowTint', label: 'Window tint', min: 0, max: 1, step: 0.05, unit: '',
+        hint: 'From a light factory tint to limo black.' },
+    ],
+  },
+  {
+    id: 'kit',
+    title: 'Body kit',
+    controls: [
+      {
+        kind: 'select', key: 'lip', label: 'Front bumper',
+        options: [
+          { value: 'none', label: 'Stock' },
+          { value: 'lip', label: 'Lip' },
+          { value: 'splitter', label: 'Splitter' },
+          { value: 'aero', label: 'Splitter + canards' },
+        ],
+        hint: 'Front downforce, so more front grip at speed (and a bit more drag).',
+      },
+      {
+        kind: 'select', key: 'skirts', label: 'Side skirts',
+        options: [
+          { value: 'none', label: 'Stock' },
+          { value: 'skirts', label: 'Side skirts' },
+        ],
+        hint: 'Seal the floor a little: a small downforce gain at both ends.',
+      },
+      {
+        kind: 'select', key: 'diffuser', label: 'Rear diffuser',
+        options: [
+          { value: 'none', label: 'Stock' },
+          { value: 'diffuser', label: 'Diffuser' },
+        ],
+        hint: 'Rear downforce from the floor, with almost no drag.',
+      },
+      {
+        kind: 'select', key: 'wing', label: 'Rear spoiler',
+        options: [
+          { value: 'none', label: 'None' },
+          { value: 'lip', label: 'Lip spoiler' },
+          { value: 'ducktail', label: 'Ducktail' },
+          { value: 'roof', label: 'Roof spoiler' },
+          { value: 'gt', label: 'GT wing' },
+        ],
+        hint: 'Rear downforce grows with speed squared: more rear grip in fast corners, more drag on the straight.',
+      },
+      {
+        kind: 'select', key: 'underglow', label: 'Underglow',
+        options: [
+          { value: 'off', label: 'Off' },
+          { value: 'blue', label: 'Blue' },
+          { value: 'green', label: 'Green' },
+          { value: 'pink', label: 'Pink' },
+          { value: 'white', label: 'White' },
+        ],
+        hint: 'Looks only.',
+      },
+    ],
+  },
+  {
     id: 'looks',
-    title: 'Body & paint',
+    title: 'Wheels look',
     controls: [
       {
         kind: 'select', key: 'wheelStyle', label: 'Wheel style',
@@ -108,46 +210,7 @@ export const SECTIONS: Section[] = [
         ],
         hint: 'Looks only. Deep dish shows the lip that a low offset and a wide rim create.',
       },
-      { kind: 'color', key: 'wheelColor', label: 'Wheel colour', hint: 'Looks only.' },
-      {
-        kind: 'select', key: 'lip', label: 'Front lip',
-        options: [
-          { value: 'none', label: 'None' },
-          { value: 'lip', label: 'Lip' },
-          { value: 'splitter', label: 'Splitter' },
-        ],
-        hint: 'A little front downforce (splitter more), so a little more front grip at speed.',
-      },
-      {
-        kind: 'select', key: 'wing', label: 'Rear wing',
-        options: [
-          { value: 'none', label: 'None' },
-          { value: 'ducktail', label: 'Ducktail' },
-          { value: 'gt', label: 'GT wing' },
-        ],
-        hint: 'Rear downforce grows with speed squared: more rear grip in fast corners, more drag on the straight.',
-      },
-      { kind: 'color', key: 'paint', label: 'Paint', hint: 'Looks only.' },
-      {
-        kind: 'select', key: 'finish', label: 'Finish',
-        options: [
-          { value: 'gloss', label: 'Gloss' },
-          { value: 'metallic', label: 'Metallic' },
-          { value: 'matte', label: 'Matte' },
-        ],
-        hint: 'Looks only.',
-      },
-      {
-        kind: 'select', key: 'livery', label: 'Livery',
-        options: [
-          { value: 'none', label: 'None' },
-          { value: 'stripes', label: 'Twin stripes' },
-          { value: 'sideline', label: 'Side line' },
-          { value: 'roundel', label: 'Number roundel' },
-        ],
-        hint: 'Looks only.',
-      },
-      { kind: 'color', key: 'liveryColor', label: 'Livery colour', hint: 'Looks only.' },
+      { kind: 'color', key: 'wheelColor', label: 'Wheel colour', hint: 'Looks only.', swatches: [['Silver', '#b9bdc4'], ['Gunmetal', '#4a4d52'], ['Black', '#1c1d20'], ['Gold', '#d4af5a'], ['Bronze', '#8a6a3a'], ['White', '#eeeeea']] },
     ],
   },
 ];

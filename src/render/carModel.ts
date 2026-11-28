@@ -1,10 +1,8 @@
 import {
   BoxGeometry,
-  BufferGeometry,
   Color,
   CylinderGeometry,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
   LatheGeometry,
   Material,
@@ -25,45 +23,9 @@ import { deriveSetup, type AxleGeometry, type DerivedSetup } from '../tuning/der
 import type { Tune, WheelStyle } from '../tuning/tune';
 import { buildBody, plateMaterial, type BodyShape } from './carBody';
 import { fitModel, loadModel, MODELS } from './carModels';
-import { roundelTexture, shadowTexture } from './textures';
-
-/** A thin ribbon draped over the body along a list of (z, y) points (for stripes). */
-function ribbon(points: [number, number][], x0: number, x1: number): BufferGeometry {
-  const pos: number[] = [];
-  const idx: number[] = [];
-  points.forEach(([z, y], i) => {
-    pos.push(x0, y, z, x1, y, z);
-    if (i > 0) {
-      const a = (i - 1) * 2;
-      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-    }
-  });
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-}
-
-function paintMaterial(tune: Tune): MeshPhysicalMaterial {
-  // Vertex colours darken the wheel wells; everything else is the paint colour.
-  const m = new MeshPhysicalMaterial({ color: new Color(tune.paint), vertexColors: true });
-  if (tune.finish === 'matte') {
-    m.roughness = 0.75;
-    m.metalness = 0.05;
-  } else if (tune.finish === 'metallic') {
-    m.roughness = 0.38;
-    m.metalness = 0.55;
-    m.clearcoat = 1;
-    m.clearcoatRoughness = 0.08;
-  } else {
-    m.roughness = 0.3;
-    m.metalness = 0.05;
-    m.clearcoat = 1;
-    m.clearcoatRoughness = 0.05;
-  }
-  return m;
-}
+import { shadowTexture } from './textures';
+import { PaintJob, type BodyBounds } from './paintJob';
+import { buildKit, type BodyInfo } from './bodyKit';
 
 /** Box stretched between two points (for spokes and struts). */
 function beam(a: Vector3, b: Vector3, w: number, t: number, mat: Material): Mesh {
@@ -192,6 +154,8 @@ export class CarModel {
   private headMat = new MeshStandardMaterial({ color: '#dfe6ee', roughness: 0.06, metalness: 0.3, emissive: new Color('#fff4e0'), emissiveIntensity: 0 });
   private shape: BodyShape | null = null;
   private buildToken = 0;
+  private paintJob!: PaintJob;
+  private kit: Group | null = null;
   private shadow: Mesh;
   private lights: SpotLight[] = [];
   private readonly ghost: boolean;
@@ -215,16 +179,25 @@ export class CarModel {
     disposeTree(this.body);
     this.body.clear();
     this.wheels = [];
-    const paint = paintMaterial(tune);
-    const glass = new MeshPhysicalMaterial({ color: '#141b24', metalness: 0.2, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.4 });
+    this.paintJob = new PaintJob(tune);
+    const paint = this.paintJob.material;
+    // Window tint: from a light factory tint to limo black.
+    const glass = new MeshPhysicalMaterial({
+      color: new Color('#3d4a57').lerp(new Color('#030406'), tune.windowTint),
+      metalness: 0.2,
+      roughness: 0.04,
+      clearcoat: 1,
+      clearcoatRoughness: 0.02,
+      envMapIntensity: 1.4,
+    });
     const trim = new MeshStandardMaterial({ color: '#111216', roughness: 0.6 });
-    const carbon = new MeshStandardMaterial({ color: '#16171a', roughness: 0.35, metalness: 0.3 });
-    const decal = new MeshStandardMaterial({ color: new Color(tune.liveryColor), roughness: 0.35, side: DoubleSide });
 
     const car = this.setup.car;
     const shape = buildBody(car, { paint, glass, trim, tail: this.tailMat, head: this.headMat });
     this.body.add(shape.group);
     this.shape = shape;
+    const shapeInfo: BodyInfo = { z: shape.z, top: shape.top, bottom: shape.bottom, halfWidth: shape.halfWidth, frontZ: shape.frontZ, rearZ: shape.rearZ };
+    this.fitBodyExtras(shapeInfo, tune, paint);
 
     // A real 3D model, if this car has one: it replaces the hand-built body
     // as soon as it has loaded (the wheels stay ours, driven by the physics).
@@ -237,82 +210,22 @@ export class CarModel {
           const fitted = fitModel(gltf, def, car, { paint, glass, tail: this.tailMat, head: this.headMat });
           this.body.remove(shape.group);
           this.body.add(fitted.object);
-          if (this.ghost) this.makeGhost();
-          if (def.hasPlates) return;
-          // Yellow number plates on the model's own bumpers.
-          const plate = plateMaterial();
-          const yF = fitted.bottom(0.03) + 0.28;
-          const yR = fitted.bottom(0.97) + 0.42;
-          const pf = new Mesh(new PlaneGeometry(0.52, 0.11), plate);
-          pf.position.set(0, yF, fitted.surfaceZ(yF, true) - 0.008);
-          pf.rotation.y = Math.PI;
-          const pr = new Mesh(new PlaneGeometry(0.52, 0.11), plate);
-          pr.position.set(0, yR, fitted.surfaceZ(yR, false) + 0.008);
-          fitted.object.add(pf, pr);
+          this.fitBodyExtras(fitted, tune, paint);
+          if (!def.hasPlates) {
+            // Yellow number plates on the model's own bumpers.
+            const plate = plateMaterial();
+            const yF = fitted.bottom(0.03) + 0.28;
+            const yR = fitted.bottom(0.97) + 0.42;
+            const pf = new Mesh(new PlaneGeometry(0.52, 0.11), plate);
+            pf.position.set(0, yF, fitted.surfaceZ(yF, true) - 0.008);
+            pf.rotation.y = Math.PI;
+            const pr = new Mesh(new PlaneGeometry(0.52, 0.11), plate);
+            pr.position.set(0, yR, fitted.surfaceZ(yR, false) + 0.008);
+            fitted.object.add(pf, pr);
+          }
           if (this.ghost) this.makeGhost();
         })
         .catch((err) => console.warn('car model failed to load; keeping the built body', err));
-    }
-    const W = car.width / 2;
-
-    // Aero parts, placed from the body's own shape.
-    if (tune.lip !== 'none') {
-      const splitter = tune.lip === 'splitter';
-      const lipMesh = new Mesh(new BoxGeometry(W * 2 - (splitter ? 0 : 0.12), splitter ? 0.025 : 0.05, splitter ? 0.36 : 0.16), carbon);
-      lipMesh.position.set(0, shape.bottom(0.02) + (splitter ? 0.0 : 0.02), shape.frontZ + (splitter ? 0.06 : 0.08));
-      lipMesh.castShadow = true;
-      this.body.add(lipMesh);
-    }
-    const deckU = 0.97;
-    if (tune.wing === 'ducktail') {
-      const duck = new Mesh(new BoxGeometry(W * 2 - 0.3, 0.025, 0.26), paint);
-      duck.position.set(0, shape.shoulder(deckU) + 0.02, shape.z(deckU));
-      duck.rotation.x = 0.32;
-      this.body.add(duck);
-    } else if (tune.wing === 'gt') {
-      const y = shape.shoulder(0.93);
-      const z = shape.z(0.93);
-      for (const sx of [-0.52, 0.52]) {
-        const post = new Mesh(new BoxGeometry(0.03, 0.3, 0.14), carbon);
-        post.position.set(sx, y + 0.13, z);
-        this.body.add(post);
-      }
-      const blade = new Mesh(new BoxGeometry(1.6, 0.03, 0.32), carbon);
-      blade.position.set(0, y + 0.29, z + 0.04);
-      blade.rotation.x = -0.14;
-      blade.castShadow = true;
-      this.body.add(blade);
-      for (const sx of [-0.81, 0.81]) {
-        const plate = new Mesh(new BoxGeometry(0.015, 0.16, 0.38), carbon);
-        plate.position.set(sx, y + 0.28, z + 0.04);
-        this.body.add(plate);
-      }
-    }
-
-    // Livery, following the body's top line.
-    if (tune.livery === 'stripes') {
-      const line: [number, number][] = [];
-      for (let i = 0; i <= 60; i++) {
-        const u = 0.01 + (0.98 * i) / 60;
-        line.push([shape.z(u), shape.top(u) + 0.014]);
-      }
-      for (const x of [-0.27, 0.07]) this.body.add(new Mesh(ribbon(line, x, x + 0.2), decal));
-    } else if (tune.livery === 'sideline') {
-      for (const sx of [-1, 1]) {
-        const band = new Mesh(new PlaneGeometry(car.length * 0.62, 0.07), decal);
-        band.rotation.y = (sx * Math.PI) / 2;
-        band.position.set(sx * (shape.halfWidth(0.5) + 0.016), (shape.bottom(0.5) + shape.shoulder(0.5)) / 2, shape.z(0.52));
-        this.body.add(band);
-      }
-    } else if (tune.livery === 'roundel') {
-      const tex = roundelTexture(tune.liveryColor, '27');
-      const m = new MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.4 });
-      for (const sx of [-1, 1]) {
-        const r = new Mesh(new PlaneGeometry(0.5, 0.5), m);
-        r.rotation.y = (sx * Math.PI) / 2;
-        r.position.set(sx * (shape.halfWidth(0.48) + 0.016), (shape.bottom(0.48) + shape.shoulder(0.48)) / 2 + 0.03, shape.z(0.48));
-        this.body.add(r);
-      }
     }
 
     // Wheels.
@@ -346,6 +259,30 @@ export class CarModel {
       this.lights.push(l);
       this.body.add(l, l.target);
     }
+  }
+
+  /** Body kit and the vinyl projection, measured from whichever body is showing. */
+  private fitBodyExtras(info: BodyInfo, tune: Tune, paint: Material): void {
+    if (this.kit) {
+      this.body.remove(this.kit);
+      disposeTree(this.kit);
+    }
+    this.kit = buildKit(info, tune, paint);
+    this.body.add(this.kit);
+    let yMin = Infinity;
+    let yMax = -Infinity;
+    for (let u = 0; u <= 1.0001; u += 0.05) {
+      yMin = Math.min(yMin, info.bottom(u));
+      yMax = Math.max(yMax, info.top(u));
+    }
+    const bounds: BodyBounds = { frontZ: info.frontZ, rearZ: info.rearZ, yMin, yMax, halfWidth: info.halfWidth(0.5), roofY: info.top(0.55) - 0.14 };
+    this.paintJob.setBounds(bounds);
+  }
+
+  /** Keep vinyls fixed to the body as the car moves (call once per frame). */
+  syncPaint(): void {
+    this.root.updateMatrixWorld();
+    this.paintJob.setWorldToBody(this.body.matrixWorld.clone().invert());
   }
 
   setBrakeLights(on: boolean): void {

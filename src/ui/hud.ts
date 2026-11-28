@@ -26,7 +26,7 @@ export class Hud {
     this.help.append(
       ...[
         ['W / ↑', 'throttle'], ['S / ↓', 'brake (hold to reverse)'], ['A D / ← →', 'steer'], ['Space', 'handbrake'],
-        ['E / Q', 'shift up / down'], ['M', 'auto / manual'], ['H', 'steering help'], ['V', 'traction control'], ['T', 'telemetry'],
+        ['E / Q', 'shift up / down'], ['M', 'auto / manual'], ['H', 'steering help'], ['V', 'traction control'], ['N', 'sound on / off'], ['T', 'telemetry'],
         ['C', 'camera'], ['R', 'reset car'], ['G', 'garage'], ['Esc', 'pause'],
       ].map(([k, d]) => el('div', {}, el('kbd', {}, k), ` ${d}`)),
     );
@@ -38,7 +38,7 @@ export class Hud {
     this.root.hidden = !on;
   }
 
-  update(v: Vehicle, timer: LapTimer, opts: { steeringHelp: boolean; tractionControl: boolean; tcActive: boolean; camera: string }): void {
+  update(v: Vehicle, timer: LapTimer, opts: { steeringHelp: boolean; tractionControl: boolean; tcActive: boolean; camera: string; muted?: boolean }): void {
     const d = v.drivetrain;
     const kmh = Math.abs(v.forwardSpeed) * 3.6;
     this.speed.textContent = kmh.toFixed(0);
@@ -53,6 +53,7 @@ export class Hud {
       el(opts.tcActive ? 'span.chip-s.warn' : 'span.chip-s', {}, opts.tractionControl ? 'TC' : 'TC off'),
       el('span.chip-s', {}, opts.camera),
     ];
+    if (opts.muted) chips.push(el('span.chip-s', {}, 'Muted'));
     if (d.limiter) chips.push(el('span.chip-s.warn', {}, 'Limiter'));
     this.chips.replaceChildren(...chips);
 

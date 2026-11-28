@@ -1,4 +1,4 @@
-import { Box3, Group, Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PropertyBinding, Raycaster, Vector3 } from 'three';
+import { Box3, Float32BufferAttribute, Group, Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PropertyBinding, Raycaster, Vector3 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { CarId, CarSpec } from '../tuning/carSpec';
 import { stockTyreRadius } from '../tuning/carSpec';
@@ -116,7 +116,16 @@ export function fitModel(gltf: GLTF, def: ModelDef, car: CarSpec, mats: { paint:
     m.castShadow = true;
     const src = m.material as MeshStandardMaterial;
     const name = src.name;
-    if (def.paint.includes(name)) m.material = mats.paint;
+    if (def.paint.includes(name)) {
+      // The paint shader multiplies by vertex colour (it darkens wheel wells on
+      // the built bodies); give model parts plain white so they keep the colour.
+      if (!m.geometry.getAttribute('color')) {
+        m.geometry = m.geometry.clone();
+        const n = m.geometry.getAttribute('position').count;
+        m.geometry.setAttribute('color', new Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+      }
+      m.material = mats.paint;
+    }
     else if (def.glass.includes(name)) m.material = mats.glass;
     else if (def.tail.includes(name)) m.material = mats.tail;
     else if (def.head.includes(name)) m.material = mats.head;

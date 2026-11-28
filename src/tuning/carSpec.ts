@@ -1,6 +1,7 @@
 import { DEG } from '../physics/constants';
 import type { EngineParams, GearboxParams } from '../physics/drivetrain';
 import type { Tune } from './tune';
+import type { EngineVoice } from '../audio/carAudio';
 
 /**
  * The cars. Each one is a set of real-world-style numbers: mass, weight
@@ -63,6 +64,8 @@ export interface CarSpec {
   tyre: TyreCompound;
   /** Factory settings and looks. */
   stock: Omit<Tune, 'car'>;
+  /** What the engine sounds like. */
+  sound: EngineVoice;
 }
 
 const SUSPENSION = {
@@ -87,12 +90,14 @@ const PERFORMANCE: TyreCompound = {
 };
 
 const LOOKS = {
-  lip: 'none', wing: 'none', finish: 'metallic', livery: 'none', liveryColor: '#1d1f24',
+  lip: 'none', skirts: 'none', diffuser: 'none', wing: 'none', finish: 'metallic', roof: 'body', windowTint: 0.35,
+  livery: 'none', liveryColor: '#1d1f24', liveryColor2: '#e8e8e8', underglow: 'off',
 } as const;
 
 export const CARS: Record<CarId, CarSpec> = {
   octavia: {
     id: 'octavia',
+    sound: { cylinders: 4, turbo: true, rasp: 0.45 },
     name: 'Škoda Octavia RS (2020)',
     blurb: 'Real car: 2.0 TSI, 245 PS, 370 N·m, 7-speed DSG, front-wheel drive with electronic limited-slip diff. 3D model "low-poly Škoda Octavia RS 2020" by D_U (CC BY 4.0).',
     drive: 'front',
@@ -133,6 +138,7 @@ export const CARS: Record<CarId, CarSpec> = {
   },
   liftback: {
     id: 'liftback',
+    sound: { cylinders: 4, turbo: true, rasp: 0.25 },
     name: 'Family liftback 1.4T',
     blurb: 'Front-drive five-door, 150 hp turbo four, quick-shifting gearbox. Dimensions and performance of a 2018 Czech-built family liftback.',
     drive: 'front',
@@ -172,6 +178,7 @@ export const CARS: Record<CarId, CarSpec> = {
   },
   hothatch: {
     id: 'hothatch',
+    sound: { cylinders: 4, turbo: true, rasp: 0.55 },
     name: 'Hot hatch 2.0T',
     blurb: 'Front-drive three-door hatch, 230 hp turbo four, front limited-slip diff. Dimensions and performance of a 2018 German hot hatch.',
     drive: 'front',
@@ -211,6 +218,7 @@ export const CARS: Record<CarId, CarSpec> = {
   },
   v6coupe: {
     id: 'v6coupe',
+    sound: { cylinders: 6, turbo: false, rasp: 0.65 },
     name: 'V6 coupe 3.5',
     blurb: 'Rear-drive two-seater, 306 hp naturally aspirated V6, six-speed manual, viscous LSD. Dimensions and performance of a late-2000s Japanese V6 coupe.',
     drive: 'rear',
@@ -250,6 +258,7 @@ export const CARS: Record<CarId, CarSpec> = {
   },
   kr20: {
     id: 'kr20',
+    sound: { cylinders: 4, turbo: true, rasp: 0.7 },
     name: 'KR-20 coupe',
     blurb: 'The original invented coupe: front engine, rear drive, 270 hp turbo four.',
     drive: 'rear',

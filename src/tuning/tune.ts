@@ -43,13 +43,22 @@ export interface Tune {
   // Looks
   wheelStyle: WheelStyle;
   wheelColor: string;
-  lip: 'none' | 'lip' | 'splitter';
-  wing: 'none' | 'ducktail' | 'gt';
+  lip: 'none' | 'lip' | 'splitter' | 'aero';
+  skirts: 'none' | 'skirts';
+  diffuser: 'none' | 'diffuser';
+  wing: 'none' | 'lip' | 'ducktail' | 'roof' | 'gt';
   paint: string;
-  finish: 'gloss' | 'metallic' | 'matte';
-  livery: 'none' | 'stripes' | 'sideline' | 'roundel';
+  finish: Finish;
+  roof: 'body' | 'black' | 'white' | 'vinyl';
+  windowTint: number; // 0 = light factory tint … 1 = limo black
+  livery: Livery;
   liveryColor: string;
+  liveryColor2: string;
+  underglow: 'off' | 'blue' | 'green' | 'pink' | 'white';
 }
+
+export type Finish = 'gloss' | 'metallic' | 'pearl' | 'satin' | 'matte' | 'chrome';
+export type Livery = 'none' | 'stripes' | 'sideline' | 'hockey' | 'fade' | 'checker' | 'splash' | 'roundel';
 
 export type WheelStyle = 'mesh' | 'fivespoke' | 'dish' | 'turbofan';
 export type NumericKey = { [K in keyof Tune]: Tune[K] extends number ? K : never }[keyof Tune];

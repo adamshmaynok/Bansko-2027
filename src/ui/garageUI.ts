@@ -235,6 +235,7 @@ export class GarageUI {
     const t = this.tune as unknown as Record<string, number | string>;
     const value = el('output.value', { for: id });
     let input: HTMLInputElement | HTMLSelectElement;
+    let swatchRow: HTMLElement | null = null;
     if (c.kind === 'range') {
       const v = t[c.key] as number;
       input = el('input', { id, type: 'range', min: c.min, max: c.max, step: c.step, value: v });
@@ -260,6 +261,22 @@ export class GarageUI {
         value.textContent = input.value;
         this.change(String(c.key), input.value, c.label, '', true);
       });
+      if (c.swatches) {
+        // One-click factory colours under the free colour picker.
+        const picker = input;
+        swatchRow = el('div.swatches', { role: 'group', 'aria-label': `${c.label} presets` });
+        for (const [name, hex] of c.swatches) {
+          const b = el('button.swatch', { type: 'button', title: name, 'aria-label': name, 'aria-pressed': String(hex.toLowerCase() === String(t[c.key]).toLowerCase()) });
+          b.style.background = hex;
+          b.addEventListener('click', () => {
+            (picker as HTMLInputElement).value = hex;
+            value.textContent = `${name}`;
+            this.change(String(c.key), hex, c.label, '', true);
+            for (const other of swatchRow?.querySelectorAll('button') ?? []) other.setAttribute('aria-pressed', String(other === b));
+          });
+          swatchRow.append(b);
+        }
+      }
     }
     const disabled = (c.key === 'lsdPower' || c.key === 'lsdCoast' || c.key === 'lsdPreload') && this.tune.diff !== 'lsd';
     if (disabled) input.disabled = true;
@@ -268,6 +285,7 @@ export class GarageUI {
       { 'data-disabled': disabled },
       el('div.control-head', {}, el('label', { for: id }, c.label), value),
       input,
+      swatchRow,
       el('p.hint', {}, c.hint),
     );
   }

@@ -114,11 +114,15 @@ export function damperRates(clicks: number): { bump: number; rebound: number } {
   return { bump, rebound: bump * 1.6 };
 }
 
+/** Body-kit aero, as Cl·A (downforce) and extra Cd·A (drag), in m². */
 const AERO = {
-  lip: { none: 0, lip: 0.05, splitter: 0.12 },
-  lipDrag: { none: 0, lip: 0, splitter: 0.01 },
-  wing: { none: 0, ducktail: 0.08, gt: 0.3 },
-  wingDrag: { none: 0, ducktail: 0.01, gt: 0.05 },
+  lip: { none: 0, lip: 0.05, splitter: 0.12, aero: 0.17 },
+  lipDrag: { none: 0, lip: 0, splitter: 0.01, aero: 0.02 },
+  wing: { none: 0, lip: 0.04, ducktail: 0.08, roof: 0.06, gt: 0.3 },
+  wingDrag: { none: 0, lip: 0.005, ducktail: 0.01, roof: 0.012, gt: 0.05 },
+  // A flat floor with skirts and a diffuser adds a little at both ends.
+  skirts: { none: 0, skirts: 0.02 },
+  diffuser: { none: 0, diffuser: 0.07 },
 } as const;
 
 export function deriveSetup(t: Tune): DerivedSetup {
@@ -226,8 +230,8 @@ export function deriveSetup(t: Tune): DerivedSetup {
     handbrakeTorque: CAR.brakes.handbrake,
     steeringLock: CAR.steeringLock,
     dragArea: CAR.dragArea + AERO.lipDrag[t.lip] + AERO.wingDrag[t.wing],
-    downforceFront: AERO.lip[t.lip],
-    downforceRear: AERO.wing[t.wing],
+    downforceFront: AERO.lip[t.lip] + AERO.skirts[t.skirts] / 2,
+    downforceRear: AERO.wing[t.wing] + AERO.skirts[t.skirts] / 2 + AERO.diffuser[t.diffuser],
     rollingResistance: CAR.rollingResistance,
     halfLength: CAR.length / 2,
     halfWidth: Math.max(bodyHalfWidth, f.geo.trackWidth / 2 + f.geo.tyreWidth / 2, r.geo.trackWidth / 2 + r.geo.tyreWidth / 2),

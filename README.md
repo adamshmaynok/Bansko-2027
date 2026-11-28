@@ -28,6 +28,48 @@ git add -A && git commit -m "Describe the change" && git push
 ![Driving through the town](docs/maalot-track.jpg)
 ![Hot hatch in the garage](docs/hothatch-garage.png)
 
+## Modifications
+
+In the garage, all of these work on the real Octavia model as well as on
+the other cars.
+
+**Paint & vinyl**
+- **Finishes:** gloss, metallic, pearl (colour shift), satin, matte, chrome wrap.
+- **Colours:** factory colour swatches plus a free colour picker.
+- **Two-tone roof:** black, white or vinyl colour.
+- **Window tint:** from factory light to limo black.
+- **Vinyls:** twin stripes, side line, hockey stick, fade, chequered flag,
+  paint splash and race number, in two colours. They are projected onto the
+  body in the shader, from the side and from above, using each pixel's
+  position in the car's own frame (`src/render/paintJob.ts`). That is why
+  they work on any body, even a downloaded model without texture
+  coordinates.
+
+**Body kit**
+- Front lip, splitter, or splitter with canards.
+- Side skirts and a rear diffuser.
+- Lip spoiler, ducktail, roof spoiler or GT wing.
+- Underglow.
+
+The parts are sized and placed from the body's own measured shape
+(`src/render/bodyKit.ts`), so they fit every car. The aero parts change the
+downforce and drag in the physics.
+
+## Sound
+
+The car's sound is synthesised live with the Web Audio API from the physics
+(`src/audio/carAudio.ts`), so there are no recordings to license.
+
+| Sound | How it's made |
+| --- | --- |
+| Engine | Oscillators at the firing frequency: rpm/60 × cylinders/2. A four-cylinder fires twice per revolution, a V6 three times. A soft-clipping shaper and a low-pass filter open up with throttle and load, and filtered noise adds the exhaust breath. |
+| Turbo | A whistle that rises with boost, and a blow-off "psshh" when you lift off. |
+| Tyres | Squeal that grows with how far past their peak slip the tyres are. |
+| Other | Wind that grows with speed, a dip during gear changes, and a thump on wall hits. |
+
+Each car has its own voice: number of cylinders, turbo or not, and rasp.
+The sound starts when you press Drive (browsers need a click first). N mutes it.
+
 ## The cars
 
 **Škoda Octavia RS (2020)** uses a real 3D model, with real specs: 2.0 TSI,
@@ -201,6 +243,7 @@ the vehicle, tyre, drivetrain and rigid body are all in `src/physics/` for you t
 | M | Automatic / manual gearbox |
 | H | Steering help on/off (see below) |
 | V | Traction control on/off |
+| N | Sound on/off |
 | T | Telemetry overlay |
 | C | Camera: chase, far chase, bonnet, wheel view |
 | R | Put the car back on the road |
