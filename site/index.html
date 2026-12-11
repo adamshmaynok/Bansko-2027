@@ -343,7 +343,7 @@ footer p{margin:0 0 8px}
       <div class="leg" data-f="551" data-d="2027-01-06"><div><div class="t">07:25</div><div class="c">תל אביב<br>טרמינל 3</div></div><div class="mid"><b>LY551</b>ד׳ 6.1 · 2:45 ש׳</div><div class="arr"><div class="t">10:10</div><div class="c">סופיה<br>טרמינל 2</div></div></div>
       <div class="leg" data-f="552" data-d="2027-01-11"><div><div class="t">11:20</div><div class="c">סופיה<br>טרמינל 2</div></div><div class="mid"><b>LY552</b>ב׳ 11.1 · 2:25 ש׳</div><div class="arr"><div class="t">13:45</div><div class="c">תל אביב<br>טרמינל 3</div></div></div>
       <p class="fstat" id="fstat">סטטוס חי של הטיסות יופיע כאן בימי הטיסה.</p>
-      <div class="acts"><a class="act" href="https://www.flightradar24.com/data/flights/ly551" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>מעקב חי LY551</a><a class="act" href="https://www.flightradar24.com/data/flights/ly552" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>מעקב חי LY552</a><a class="act" href="trip.ics" download="bansko-2027.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>הוספה ליומן</a></div>
+      <div class="acts"><a class="act" href="trip.ics" download="bansko-2027.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>הוספה ליומן</a></div>
     </div>
     <div class="tile tc">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Mountain Hawk Park</h3>
@@ -788,7 +788,7 @@ const loadFlights = async () => {
       shown++;
     } catch (e) {}
   }
-  $('fstat').textContent = shown ? 'סטטוס חי מרשות שדות התעופה, מתעדכן כל 5 דקות.' : 'לא הצלחנו להביא סטטוס חי כרגע. אפשר לעקוב בכפתורים למטה.';
+  $('fstat').textContent = shown ? 'סטטוס חי מרשות שדות התעופה, מתעדכן כל 5 דקות.' : 'לא הצלחנו להביא סטטוס חי כרגע. ננסה שוב בעוד כמה דקות.';
 };
 loadFlights(); setInterval(loadFlights, 5*60*1000);
 
