@@ -1,10 +1,14 @@
 # Every push to main runs the tests, builds the game and publishes GitHub Pages:
 # the Bansko trip page (site/) at the root and the game at /game/.
+# It also runs every 30 minutes so the page's lift and slope status stays current.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  # Refreshes the Bansko lift and slope status (status.json) every 30 minutes.
+  schedule:
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +38,8 @@ jobs:
           mkdir -p _site
           cp -r site/. _site/
           cp -r dist _site/game
+      - name: Read Bansko lift and slope status
+        run: node scripts/bansko-status.mjs _site/status.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

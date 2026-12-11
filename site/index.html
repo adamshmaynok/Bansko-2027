@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="בנסקו 2027">
 <title>בנסקו 2027</title>
 <meta name="description" content="ספירה לאחור לחופשת הסקי בבנסקו, 6.1.2027: מצלמות לייב, מזג אוויר ותחזית בזמן אמת ועומק שלג.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -175,6 +178,69 @@ button{font:inherit;color:inherit;cursor:pointer}
 .people span{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border-radius:99px;padding:6px 8px 6px 14px;font-weight:500}
 .people button{width:26px;height:26px;border-radius:50%;border:0;background:var(--line);font-size:12px}
 
+/* trip */
+.trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.tc{padding:22px}
+.tc h3{font-size:21px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.tc h3 svg{width:24px;height:24px;color:var(--blue);flex:none}
+.leg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.leg:first-of-type{border-top:0;padding-top:0}
+.leg .t{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.leg .c{font-size:14px;color:var(--mute)}
+.leg .mid{text-align:center;font-size:13px;color:var(--mute);white-space:nowrap}
+.leg .mid b{display:block;color:var(--ink);font-size:15px}
+.leg .arr{text-align:left}
+.note{margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#ff9f0a 14%,transparent);font-size:15px}
+.facts2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.facts2 span{font-size:13px;font-weight:600;background:var(--bg);border-radius:99px;padding:5px 11px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;font-size:16px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-weight:500}
+.plan{margin-top:16px;padding:8px 22px}
+.plan h3{font-size:19px;font-weight:600;padding:14px 0 4px}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.step time{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:right;white-space:nowrap}
+.step b{display:block;font-weight:600}
+.step span{color:var(--mute);font-size:15px}
+.step a{font-size:15px}
+
+/* lifts */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.sum .tile{padding:18px 20px}
+.sum b{display:block;font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.sum b small{font-size:20px;color:var(--mute);font-weight:600}
+.sum span{font-size:14px;color:var(--mute)}
+.ann{margin-top:16px;padding:14px 18px;font-size:15px}
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.ls{padding:6px 20px 10px}
+.ls h3{font-size:13px;font-weight:600;color:var(--mute);padding:14px 0 8px;border-bottom:1px solid var(--line)}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:16px}
+.li:last-child{border:0}
+.li span{direction:ltr}
+.st{font-size:13px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:#c7c7cc}
+.st.on{color:#248a3d}.st.on::before{background:#34c759}
+.pmap{margin-top:16px}
+.pmap button{display:block;width:100%;border:0;padding:0;background:#e8eef5;cursor:zoom-in}
+.pmap img{display:block;width:100%;max-height:760px;object-fit:contain}
+.pmap p{margin:0;padding:12px 18px;font-size:14px;color:var(--mute)}
+
+/* trip forecast */
+.tf{margin-top:22px;padding:18px 20px}
+.tf h3{font-size:19px;font-weight:600}
+.tfd{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+.tfd div{background:var(--bg);border-radius:16px;padding:10px 4px;text-align:center;font-size:14px}
+.tfd svg{width:30px;height:30px;display:block;margin:4px auto}
+.tfd .sn{color:var(--blue);font-weight:600;font-size:13px}
+
+/* sos */
+.sos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.sos a{padding:20px;color:var(--ink);display:block}
+.sos b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;direction:ltr;text-align:right;white-space:nowrap}
+.sos span{font-size:15px;color:var(--mute)}
+.sos .red b{color:#ff3b30}
+@media(max-width:640px){.sos .wide{grid-column:1/-1}}
+
 /* learn */
 .learnseg{margin-top:22px}
 .lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
@@ -213,8 +279,8 @@ footer p{margin:0 0 8px}
 .toast{position:fixed;bottom:calc(24px + var(--sb));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:15px;font-weight:500;transition:.3s;z-index:60;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-@media(max-width:820px){.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}.thumbs::-webkit-scrollbar{display:none}.thumb{flex:0 0 132px;scroll-snap-align:start}.lessons{grid-template-columns:1fr}.diag{gap:8px}.diag .tile{padding:12px 6px;border-radius:18px}.diag svg{height:80px}.diag b{font-size:14px}.diag span{font-size:12px;display:block;line-height:1.3}.wgrid{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.snow{grid-template-columns:1fr}.lvl .cm{font-size:44px}}
-@media(max-width:640px){section{padding-top:60px}.camhead h3{font-size:18px}.tips{grid-template-columns:1fr}.cd{gap:8px}.cd .tile{border-radius:18px;padding:16px 2px 12px}.heroimg{border-radius:22px;aspect-ratio:4/5}.map iframe{height:400px}.mini .v{font-size:28px}}
+@media(max-width:820px){.trip{grid-template-columns:1fr}.lists{grid-template-columns:1fr}.sos{grid-template-columns:repeat(2,minmax(0,1fr))}.tfd{grid-template-columns:repeat(3,minmax(0,1fr))}.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}.thumbs::-webkit-scrollbar{display:none}.thumb{flex:0 0 132px;scroll-snap-align:start}.lessons{grid-template-columns:1fr}.diag{gap:8px}.diag .tile{padding:12px 6px;border-radius:18px}.diag svg{height:80px}.diag b{font-size:14px}.diag span{font-size:12px;display:block;line-height:1.3}.wgrid{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.snow{grid-template-columns:1fr}.lvl .cm{font-size:44px}}
+@media(max-width:640px){section{padding-top:60px}.sum{gap:8px}.sum .tile{padding:14px 12px}.sum b{font-size:30px}.leg .t{font-size:26px}.sos b{font-size:24px}.camhead h3{font-size:18px}.tips{grid-template-columns:1fr}.cd{gap:8px}.cd .tile{border-radius:18px;padding:16px 2px 12px}.heroimg{border-radius:22px;aspect-ratio:4/5}.map iframe{height:400px}.mini .v{font-size:28px}}
 .nav .mini{margin-inline-start:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -242,6 +308,44 @@ footer p{margin:0 0 8px}
 </header>
 
 <main>
+<section id="trip"><div class="wrap">
+  <div class="eyebrow">הטיול שלנו</div>
+  <h2><bdi dir="ltr">6–11</bdi> בינואר. 9 חברים, וילה אחת.</h2>
+  <div class="trip">
+    <div class="tile tc">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg>טיסות · אל על</h3>
+      <div class="leg"><div><div class="t">07:25</div><div class="c">תל אביב · טרמינל 3</div></div><div class="mid"><b>LY551</b>ד׳ 6.1 · 2:45 ש׳</div><div class="arr"><div class="t">10:10</div><div class="c">סופיה · טרמינל 2</div></div></div>
+      <div class="leg"><div><div class="t">11:20</div><div class="c">סופיה · טרמינל 2</div></div><div class="mid"><b>LY552</b>ב׳ 11.1 · 2:25 ש׳</div><div class="arr"><div class="t">13:45</div><div class="c">תל אביב · טרמינל 3</div></div></div>
+      <div class="note">הכרטיס הוא Economy Lite, בלי מזוודה רשומה. מי שצריך מזוודה או תיק סקי מוסיף אותם מראש באתר אל על, זה זול יותר מבשדה.</div>
+    </div>
+    <div class="tile tc">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Mountain Hawk Park</h3>
+      <div class="facts2"><span>וילה פרטית</span><span>5 חדרי שינה</span><span>4 חדרי רחצה</span><span>ג׳קוזי בחוץ</span><span>סאונה</span><span>אח</span><span>מנגל מקורה</span></div>
+      <dl class="kv">
+        <dt>כתובת</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><bdi dir="ltr">130 Betolovoto, Bansko</bdi></a></dd>
+        <dt>צ׳ק-אין</dt><dd>ד׳ 6.1, <bdi dir="ltr">15:00–24:00</bdi>. נציג יפגוש אותנו בווילה</dd>
+        <dt>צ׳ק-אאוט</dt><dd>ב׳ 11.1, עד 11:00</dd>
+        <dt>פיקדון</dt><dd>€400 במזומן בהגעה, חוזר ביציאה</dd>
+        <dt>המארח</dt><dd><a href="tel:+359887704592"><bdi dir="ltr">+359 88 770 4592</bdi></a></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="tile plan">
+    <h3>יום ראשון · ד׳ 6.1</h3>
+    <div class="step"><time>04:25</time><div><b>בנתב״ג, טרמינל 3</b><span>3 שעות לפני ההמראה</span></div></div>
+    <div class="step"><time>10:10</time><div><b>נחיתה בסופיה, טרמינל 2</b><span>אוספים את 3 הרכבים מההשכרה בשדה</span></div></div>
+    <div class="step"><time>11:30</time><div><b>דקטלון ויטושה, להשלמת ציוד</b><span><bdi dir="ltr">ul. Olimpiyska 4</bdi>, מלאדוסט 4 · כ-20 דק׳ מהשדה, בדרך דרומה · פתוח <bdi dir="ltr">10:00–21:00</bdi></span><br><a href="https://www.google.com/maps/search/?api=1&query=Decathlon+Vitosha+Olimpiyska+4+Sofia" target="_blank" rel="noopener">ניווט לדקטלון</a></div></div>
+    <div class="step"><time>13:30</time><div><b>נוסעים לבנסקו</b><span>כ-160 ק״מ, כשעתיים: כביש A3 (סטרומה) עד סימיטלי ואז כביש 19 דרך רזלוג</span><br><a href="https://www.google.com/maps/dir/?api=1&origin=Decathlon+Vitosha+Sofia&destination=Mountain+Hawk+Park+Bansko" target="_blank" rel="noopener">מסלול מהדקטלון לווילה</a></div></div>
+    <div class="step"><time>16:00</time><div><b>צ׳ק-אין בווילה</b><span>מתמקמים, ג׳קוזי, ערב ראשון בעיר</span></div></div>
+    <h3>יום אחרון · ב׳ 11.1</h3>
+    <div class="step"><time>06:30</time><div><b>יוצאים מהווילה</b><span>צ׳ק-אאוט ומחזירים את הפיקדון בערב הקודם, אם אפשר</span></div></div>
+    <div class="step"><time>09:00</time><div><b>מחזירים רכבים בשדה בסופיה</b><span>ממלאים דלק לפני</span></div></div>
+    <div class="step"><time>11:20</time><div><b>המראה הביתה</b><span>נחיתה בתל אביב ב-13:45</span></div></div>
+    <h3>לפני שיוצאים לכביש</h3>
+    <div class="step"><time>!</time><div><b>צמיגי חורף וויניטה</b><span>בבולגריה חובה צמיגי חורף בחורף, ובכבישים המהירים צריך ויניטה אלקטרונית. לוודא בהשכרה ששניהם כלולים, ולשאול על שרשראות שלג לדרך להר.</span></div></div>
+  </div>
+</div></section>
+
 <section id="live"><div class="wrap">
   <div class="eyebrow">שידור חי</div>
   <h2>ההר, עכשיו.</h2>
@@ -255,9 +359,20 @@ footer p{margin:0 0 8px}
   <p class="small camnote">מקור: המצלמות הרשמיות של <a href="https://www.banskoski.com/en/webcam/bansko" target="_blank" rel="noopener">banskoski.com</a>. הטמפרטורה והרוח בתחתית כל תמונה נמדדות במקום.</p>
 </div></section>
 
+<section id="lifts"><div class="wrap">
+  <div class="eyebrow">מעליות ומסלולים</div>
+  <h2>מה פתוח היום.</h2>
+  <p class="lead">המצב הרשמי מהאתר של בנסקו, מתעדכן כל חצי שעה.</p>
+  <div class="sum" id="liftsum"></div>
+  <div class="tile ann" id="liftnote" dir="ltr" lang="en" hidden></div>
+  <div class="lists" id="liftlists"></div>
+  <div class="tile pmap"><button type="button" id="pmapbtn" aria-label="הגדלת מפת המסלולים"><img id="pmapimg" src="https://www.banskoski.com/uploads/skimap-image.jpg" alt="מפת המסלולים הרשמית של בנסקו" loading="lazy"></button><p id="lifthours">מפת המסלולים הרשמית. לחיצה מגדילה.</p></div>
+</div></section>
+
 <section id="weather"><div class="wrap">
   <div class="eyebrow">מזג אוויר</div>
   <h2>תנאים ותחזית בזמן אמת.</h2>
+  <div class="tile tf" id="tripfc"><h3>מה צפוי כשנגיע</h3><p class="small" id="tripfcnote">טוען…</p><div class="tfd" id="tripfcd"></div></div>
   <div class="seg" role="group" aria-label="מיקום"><button type="button" data-s="top" aria-pressed="true">פסגה · 2,500 מ'</button><button type="button" data-s="town" aria-pressed="false">העיר · 936 מ'</button></div>
   <div class="wgrid">
     <div class="tile sky" id="sky"><div class="err" style="color:#fff">טוען נתונים…</div></div>
@@ -329,6 +444,17 @@ footer p{margin:0 0 8px}
   </div>
   <p class="small" style="margin-top:10px">הרשימות נשמרות בטלפון הזה בלבד.</p>
 </div></section>
+<section id="sos"><div class="wrap">
+  <div class="eyebrow">חירום</div>
+  <h2>מספרים שחייבים.</h2>
+  <p class="lead">האתר נשמר בטלפון אחרי הכניסה הראשונה, כך שהדף הזה נפתח גם בלי קליטה על ההר.</p>
+  <div class="sos">
+    <a class="tile red" href="tel:112"><b>112</b><span>חירום: משטרה, אמבולנס, כיבוי</span></a>
+    <a class="tile red" href="tel:1470"><b>1470</b><span>חילוץ הרים (ПСС)</span></a>
+    <a class="tile wide" href="tel:+359887704592"><b>+359 88 770 4592</b><span>המארח בווילה</span></a>
+    <a class="tile wide" href="tel:+97239771111"><b>+972 3 977 1111</b><span>אל על</span></a>
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
@@ -339,7 +465,7 @@ footer p{margin:0 0 8px}
 <div class="toast" id="toast"></div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="מצלמה בגדול"><button type="button" id="lbclose" aria-label="סגירה">✕</button><div><img id="lbimg" alt=""><p id="lbcap"></p></div></div>
 <div class="scrim" id="scrim"></div>
-<nav class="sheet" id="sheet" aria-label="תפריט"><a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>הספירה לאחור</a><a href="#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/></svg>מצלמות לייב</a><a href="#weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>מזג אוויר</a><a href="#snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/></svg>שלג</a><a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l7-12 4 6 2-3 5 9z"/><circle cx="17" cy="5" r="2"/></svg>לומדים לגלוש</a><a href="#photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>תמונות</a><a href="#tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>טיפים</a><a href="#kit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>רשימת ציוד</a><a href="#crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>מי נוסע</a></nav>
+<nav class="sheet" id="sheet" aria-label="תפריט"><a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>הספירה לאחור</a><a href="#trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg>הטיול שלנו</a><a href="#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/></svg>מצלמות לייב</a><a href="#lifts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l20-3M8 4v6M16 3v6"/><rect x="5" y="10" width="6" height="7" rx="1.5"/><rect x="13" y="9" width="6" height="7" rx="1.5"/></svg>מעליות ומסלולים</a><a href="#weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>מזג אוויר</a><a href="#snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/></svg>שלג</a><a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l7-12 4 6 2-3 5 9z"/><circle cx="17" cy="5" r="2"/></svg>לומדים לגלוש</a><a href="#photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>תמונות</a><a href="#tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>טיפים</a><a href="#kit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>רשימת ציוד</a><a href="#crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>מי נוסע</a><a href="#sos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>חירום</a></nav>
 <button class="fab" id="fab" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path id="fabpath" d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
 <script>
@@ -420,7 +546,7 @@ setInterval(() => {
 }, 1000);
 $('thumbs').addEventListener('click', e => {const b = e.target.closest('.thumb'); if (!b) return; camSel = +b.dataset.i; setMain()});
 const openLB = () => {$('lbimg').src = $('camimg').src; $('lbcap').textContent = $('camname').textContent + ' · ' + $('camalt').textContent; $('lightbox').classList.add('on'); $('lbclose').focus()};
-const closeLB = () => {$('lightbox').classList.remove('on'); $('camframe').focus()};
+const closeLB = () => {$('lightbox').classList.remove('on')};
 $('camframe').addEventListener('click', openLB);
 $('camframe').addEventListener('keydown', e => {if (e.key==='Enter'||e.key===' ') {e.preventDefault(); openLB()}});
 $('lightbox').addEventListener('click', e => {if (e.target.id!=='lbimg') closeLB()});
@@ -503,7 +629,7 @@ const api = s => `https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longi
   '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day,snow_depth'+
   '&hourly=temperature_2m,weather_code,is_day,snow_depth,freezing_level_height'+
   '&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,sunrise,sunset'+
-  '&timezone=Europe%2FSofia&forecast_days=10&past_days=7';
+  '&timezone=Europe%2FSofia&forecast_days=16&past_days=7';
 const r0 = n => Math.round(n);
 const dname = iso => new Date(iso+'T12:00:00').toLocaleDateString('he-IL',{weekday:'short'});
 const W = {}; let cur = 'top';
@@ -519,8 +645,8 @@ const renderWx = () => {
   $('sky').className = 'tile sky' + (kind ? ' k-'+kind : '');
   $('sky').innerHTML = `<div class="place">${esc(s.name)}</div><div class="temp">${deg(c.temperature_2m)}</div><div class="cond">${lbl}</div>
     <div class="hl">גבוה: ${deg(D.temperature_2m_max[t])} &nbsp; נמוך: ${deg(D.temperature_2m_min[t])}</div><div class="hours">${hours}</div>`;
-  const lo = Math.min(...D.temperature_2m_min.slice(t)), hi = Math.max(...D.temperature_2m_max.slice(t)), span = Math.max(1, hi-lo);
-  $('days').innerHTML = `<h3>תחזית ל-10 ימים</h3>` + D.time.slice(t).map((d,k) => {
+  const lo = Math.min(...D.temperature_2m_min.slice(t,t+10)), hi = Math.max(...D.temperature_2m_max.slice(t,t+10)), span = Math.max(1, hi-lo);
+  $('days').innerHTML = `<h3>תחזית ל-10 ימים</h3>` + D.time.slice(t,t+10).map((d,k) => {
     const i = k+t, mn = D.temperature_2m_min[i], mx = D.temperature_2m_max[i], sn = D.snowfall_sum[i]||0;
     return `<div class="day"><span>${k?dname(d):'היום'}</span>${ico(WMO(D.weather_code[i])[1])}<span class="lo">${deg(mn)}</span>
     <div class="rng"><i style="right:${(mn-lo)/span*100}%;left:${(hi-mx)/span*100}%"></i></div><span class="hi">${deg(mx)}</span>
@@ -546,7 +672,7 @@ const renderSnow = () => {
   const vals = keys.map(depth), mx = Math.max(100, ...vals);
   $('snowlv').innerHTML = keys.map((k,i) => `<div class="tile lvl"><div class="alt">${esc(SPOTS[k].name)} · ${SPOTS[k].el.toLocaleString('he-IL')} מ'</div>
     <div class="cm">${vals[i]} <small>ס"מ</small></div>
-    <div class="more">ירד בשבוע האחרון: ${r0(sum(k,0,7))} ס"מ · צפוי ב-10 ימים: ${r0(sum(k,7))} ס"מ</div>
+    <div class="more">ירד בשבוע האחרון: ${r0(sum(k,0,7))} ס"מ · צפוי ב-10 ימים: ${r0(sum(k,7,17))} ס"מ</div>
     <div class="gauge"><i style="width:${vals[i]/mx*100}%"></i></div></div>`).join('');
 };
 
@@ -564,7 +690,45 @@ const loadWx = async () => {
     }
   }
 };
-loadWx(); setInterval(loadWx, 10*60*1000);
+const TRIP_DAYS = ['2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10','2027-01-11'];
+const renderTripFc = () => {
+  const j = W.top; if (!j) return;
+  const D = j.daily, have = TRIP_DAYS.filter(d => D.time.includes(d));
+  if (!have.length) {
+    $('tripfcnote').textContent = 'התחזית לימי הטיול תופיע כאן מ-22 בדצמבר, כשה-6 בינואר ייכנס לטווח התחזית (16 יום).';
+    $('tripfcd').innerHTML = ''; return;
+  }
+  $('tripfcnote').textContent = `תחזית לפסגה (2,500 מ') לימים שכבר בטווח${have.length < TRIP_DAYS.length ? ', השאר יתווספו בימים הקרובים' : ''}. ככל שמתקרבים היא מדויקת יותר.`;
+  $('tripfcd').innerHTML = have.map(d => {const i = D.time.indexOf(d), sn = D.snowfall_sum[i]||0;
+    return `<div><b>${dname(d)} ${+d.slice(8)}.1</b>${ico(WMO(D.weather_code[i])[1])}<div>${deg(D.temperature_2m_min[i])} / ${deg(D.temperature_2m_max[i])}</div><div class="sn">${sn>=.5?`${r0(sn)} ס"מ שלג`:'&nbsp;'}</div></div>`}).join('');
+};
+const _loadWx = loadWx;
+const loadAll = async () => {await _loadWx(); renderTripFc()};
+loadAll(); setInterval(loadAll, 10*60*1000);
+
+/* lifts and slopes: status.json is written by the site's build every 30 minutes */
+const loadLifts = async () => {
+  try {
+    const r = await fetch('status.json?' + Date.now()); if (!r.ok) throw 0;
+    const d = await r.json(); if (!d.ok) throw 0;
+    const open = a => a.filter(x => x.open).length;
+    const ago = Math.round((Date.now() - new Date(d.fetched))/60000);
+    $('liftsum').innerHTML =
+      `<div class="tile"><b>${open(d.lifts)}<small>/${d.lifts.length}</small></b><span>מעליות פתוחות</span></div>` +
+      `<div class="tile"><b>${open(d.slopes)}<small>/${d.slopes.length}</small></b><span>מסלולים פתוחים</span></div>` +
+      `<div class="tile"><b>${d.snowCm ?? '--'}<small> ס"מ</small></b><span>שלג, לפי האתר</span></div>`;
+    if (d.notice) {$('liftnote').hidden = false; $('liftnote').textContent = d.notice}
+    const list = (h, a) => `<div class="tile ls"><h3>${h}</h3>${a.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st ${x.open?'on':''}">${x.open?'פתוח':'סגור'}</span></div>`).join('')}</div>`;
+    $('liftlists').innerHTML = list('מעליות', d.lifts) + list('מסלולים', d.slopes);
+    $('lifthours').innerHTML = `עודכן לפני ${ago < 1 ? 'פחות מדקה' : ago + ' דק\''} · שעות פעילות:<br><span dir="ltr" lang="en" style="display:block;text-align:left">${esc(d.hours)}</span>`;
+  } catch (e) {
+    $('liftsum').innerHTML = '<div class="tile err" style="grid-column:1/-1">מצב המעליות עוד לא זמין. הוא מתעדכן כל חצי שעה.</div>';
+  }
+};
+loadLifts(); setInterval(loadLifts, 10*60*1000);
+$('pmapbtn').addEventListener('click', () => {$('lbimg').src = $('pmapimg').src; $('lbcap').textContent = 'מפת המסלולים של בנסקו'; $('lightbox').classList.add('on'); $('lbclose').focus()});
+
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 /* tips */
 const TIPS = [
