@@ -1,6 +1,6 @@
 # Every push to main runs the tests, builds the game and publishes GitHub Pages:
 # the Bansko trip page (site/) at the root and the game at /game/.
-# It also runs every 30 minutes so the page's lift and slope status stays current.
+# It also runs every 30 minutes so the page's lift and slope status stays current. 
 name: Deploy to GitHub Pages
 
 on:
