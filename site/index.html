@@ -142,6 +142,14 @@ body{padding-bottom:calc(70px + var(--sb))}
 .alert.calm svg{color:#34c759}
 .bring{margin-top:28px;padding:4px 0}.bring .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;min-height:52px;border-bottom:1px solid var(--line)}.bring .r:last-child{border:0}.bring .r span{min-width:0}.bring .r small{display:block;color:var(--mute);font-size:13px}.bring .who{flex:none;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--green,#34c759) 16%,transparent);color:var(--green,#248a3d)}.bring .who.no{background:color-mix(in srgb,var(--orange,#ff9500) 16%,transparent);color:var(--orange,#c93400)}.bring .empty{padding:16px 20px;color:var(--mute);font-size:15px}.live{margin-top:16px}.live ol{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.7}.live p{margin:0 0 10px;font-size:16px}
 .whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}.whogrid .tile{padding:16px 10px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.whogrid svg{width:72px;height:72px;margin-bottom:6px}.whogrid b{font-size:17px}.whogrid span{font-size:13px;color:var(--mute);line-height:1.3}@media(max-width:640px){.whogrid{gap:8px}.whogrid .tile{border-radius:18px;padding:12px 6px}.whogrid svg{width:68px;height:68px}}
+.lock{margin-top:24px}.lock p{margin:0 0 12px;font-size:16px}.lockrow{display:flex;gap:8px;margin-top:6px}.lockrow input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 14px;font-size:17px}.lock .err{color:#ff3b30;font-size:15px;margin:10px 0 0}
+button.act{border:0;font-family:inherit;cursor:pointer}button.act:disabled{opacity:.45;cursor:default}.act.ghost{background:none;box-shadow:inset 0 0 0 1px var(--line);color:inherit}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;border:1px solid var(--line);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer}.pick svg{width:48px;height:48px}
+.mapbox{margin-top:24px}#lmap{height:min(64vh,520px);width:100%;background:#e5e3df}
+.locbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:12px}.locbar .acts{margin-top:0}.locbar .small{font-size:15px}
+.ppl{margin-top:16px;padding:4px 0}.ppl .r{display:flex;align-items:center;gap:12px;padding:8px 20px;min-height:52px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:right;cursor:pointer}.ppl .r:last-child{border-bottom:0}.ppl svg{width:36px;height:36px;flex:none}.ppl b{flex:1;font-weight:600}.ppl small{color:var(--mute);font-size:14px}.ppl .r.none{cursor:default}.ppl .r.none svg,.ppl .r.none b{opacity:.45}
+.pin{background:none;border:0}.pinb{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.pinb svg{width:44px;height:44px}.pinb span{font:600 12px/1.3 -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:8px;padding:1px 7px;margin-top:-3px;white-space:nowrap;direction:rtl}.pinb.me span{background:#0a84ff;color:#fff}.pinb.old{opacity:.5}
+.linkbtn{background:none;border:0;color:var(--blue);font:inherit;padding:0;cursor:pointer}
 .album{margin-top:16px}.album p{margin:0 0 4px;font-size:16px}
 .idp{margin-top:16px}.idp p{margin:0 0 12px;font-size:16px}.idp .kv{font-size:15px}
 .road{margin-top:16px}.road p{margin:0}
@@ -437,7 +445,7 @@ footer p{margin:0 0 8px}
   </div>
 </div></section>
 
-<div class="wrap subnav pane" data-tab="mountain"><a href="#live">מצלמות</a><a href="#lifts">מעליות</a><a href="#weather">מזג אוויר</a><a href="#who">מי זה מי</a></div>
+<div class="wrap subnav pane" data-tab="mountain"><a href="#live">מצלמות</a><a href="#lifts">מעליות</a><a href="#weather">מזג אוויר</a><a href="#map">איפה כולם</a><a href="#who">מי זה מי</a></div>
 <section id="live" class="pane" data-tab="mountain"><div class="wrap">
   <div class="tile summit" id="summit" role="button" tabindex="0" aria-label="עכשיו בפסגה, הגדלת המצלמה">
     <img id="sumimg" alt="">
@@ -487,6 +495,13 @@ footer p{margin:0 0 8px}
   </div>
   <div class="minis" id="minis"></div>
   <p class="small" id="upd" style="margin-top:10px"></p>
+</div></section>
+
+<section id="map" class="pane" data-tab="mountain"><div class="wrap">
+  <div class="eyebrow">מפה חיה</div>
+  <h2>איפה כולם.</h2>
+  <p class="lead">כל מי שפותח את האתר מופיע על המפה עם הכובע שלו. המיקום נשלח רק כשהאתר פתוח על המסך.</p>
+  <div id="loc"></div>
 </div></section>
 
 <section id="who" class="pane" data-tab="mountain"><div class="wrap">
@@ -566,7 +581,7 @@ footer p{margin:0 0 8px}
     <a class="tile wide" href="tel:+97239771111"><b>+972 3 977 1111</b><span>אל על</span></a>
   </div>
   <div class="tile tc where"><h3>איפה אנחנו גרים</h3><p>להגיד לנהג מונית או לאמבולנס:</p><b dir="ltr">Mountain Hawk Park, 130 Betolovoto, Bansko</b><button type="button" class="qr" data-qr="qr-villa.svg" data-cap="סריקה פותחת ניווט לווילה"><img src="qr-villa.svg" alt="קוד QR לניווט לווילה"><span>סריקה פותחת ניווט לווילה. לחיצה מגדילה.</span></button><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לווילה</a></div></div>
-  <div class="tile tc live"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>שיתוף מיקום חי</h3>
+  <div class="tile tc live" id="livecard"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>שיתוף מיקום חי</h3>
     <p>כל בוקר לפני שעולים להר, כל אחד משתף מיקום חי בקבוצת הווטסאפ. ככה רואים על מפה אחת איפה כולם, ומי שהלך לאיבוד נמצא מהר.</p>
     <ol><li>פותחים את קבוצת הווטסאפ של הטיול</li><li>לוחצים על <b>📎</b> (באייפון: <b>+</b>) ובוחרים <b>מיקום</b></li><li><b>שיתוף מיקום חי</b>, ובוחרים <b>8 שעות</b></li></ol>
     <p class="small" style="margin-top:10px">בקור הסוללה נגמרת מהר: טלפון בכיס פנימי, קרוב לגוף, וסוללה ניידת בתיק.</p></div>
@@ -1065,6 +1080,152 @@ $('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input t
   };
   cached(); load();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });
+}
+{
+const FB = ''; // Firebase Realtime Database URL, e.g. https://bansko-2027-default-rtdb.europe-west1.firebasedatabase.app
+const VER = '165c36a80095f6938f07c42c669fb25de80de64e1500066676f4332e8b4530e5';
+const OPEN = Date.parse('2027-01-06T00:00:00+02:00'), CLOSE = Date.parse('2027-01-12T00:00:00+02:00');
+const LOCKSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const box = $('loc'), te = new TextEncoder();
+const WHO = [...document.querySelectorAll('.whogrid .tile')].map((t, i) => ({id: 'm' + (i + 1), name: t.querySelector('b').textContent, svg: t.querySelector('svg').outerHTML}));
+const byId = Object.fromEntries(WHO.map(w => [w.id, w]));
+const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const b64 = u => btoa(String.fromCharCode(...u)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let st = store.get('bansko-loc', null), key = null, map = null, pins = {}, people = store.get('bansko-loc-ppl', {}), watch = null, lastSent = 0, lastPos = null, es = null, fitted = 0;
+let sharing = store.get('bansko-loc-on', true);
+const inWindow = () => { const n = clock(); return n >= OPEN && n < CLOSE };
+const ago = t => { const d = (Date.now() - t) / 1000; return d < 60 ? 'עכשיו' : d < 3600 ? `לפני ${Math.round(d / 60)} דק׳` : d < 86400 ? `לפני ${Math.round(d / 3600)} שע׳` : 'לפני יותר מיום' };
+async function derive(pw) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: te.encode('bansko-2027-map'), iterations: 150000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
+  return b64(new Uint8Array(await crypto.subtle.exportKey('raw', k)));
+}
+async function seal(o) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, te.encode(JSON.stringify(o))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return b64(out);
+}
+async function unseal(s) { const u = unb64(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: u.slice(0, 12)}, key, u.slice(12)))) }
+
+function render() {
+  if (!FB) { box.innerHTML = '<div class="tile tc lock"><p>המפה תחובר לפני הטיול.</p></div>'; return }
+  if (!st) return lockView();
+  if (!st.me) return pickView();
+  mainView();
+}
+function lockView() {
+  box.innerHTML = `<form class="tile tc lock" id="lockf"><h3>${LOCKSVG}כניסה עם סיסמה</h3><p>את הסיסמה מקבלים בקבוצה של הטיול. מקלידים אותה פעם אחת, והיא נשמרת בטלפון.</p><label for="lockpw" class="small">סיסמה</label><div class="lockrow"><input id="lockpw" type="password" autocomplete="current-password" autocapitalize="none" dir="ltr" required><button class="act" type="submit">כניסה</button></div><p class="err" id="lockerr" hidden>הסיסמה לא נכונה. אפשר לנסות שוב.</p></form>`;
+  $('lockf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('lockpw').value.trim().toLowerCase();
+    if (await hex('bansko-v1:' + pw) !== VER) { $('lockerr').hidden = false; $('lockpw').select(); return }
+    st = {room: (await hex('bansko-room:' + pw)).slice(0, 32), key: await derive(pw)};
+    store.set('bansko-loc', st); render();
+  });
+}
+function pickView() {
+  box.innerHTML = `<div class="tile tc lock"><h3>מי את/ה?</h3><p>בוחרים פעם אחת. ככה תופיעו על המפה.</p><div class="pick">${WHO.map(w => `<button type="button" data-id="${w.id}">${w.svg}${esc(w.name)}</button>`).join('')}</div></div>`;
+  box.querySelector('.pick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    st.me = b.dataset.id; store.set('bansko-loc', st); render(); if (inWindow() && sharing) hereNow();
+  });
+}
+function mainView() {
+  box.innerHTML = `<div class="tile mapbox"><div id="lmap" dir="ltr"></div></div>
+  <div class="locbar"><div class="small" id="locstat"></div><div class="acts"><button type="button" class="act" id="lochere">שליחת המיקום שלי</button><button type="button" class="act ghost" id="loctog"></button></div></div>
+  <div class="tile ppl" id="ppl"></div>
+  <p class="small" style="margin-top:10px">המיקום מוצפן בטלפון לפני שהוא נשלח, ורק מי שיש לו את הסיסמה יכול לראות אותו. כשהטלפון בכיס האתר לא שולח מיקום, ולכן לשיתוף ברקע יש <a href="#livecard">מיקום חי בווטסאפ</a>. · <button type="button" class="linkbtn" id="locme">החלפת משתמש</button></p>`;
+  $('lochere').onclick = hereNow;
+  $('loctog').onclick = () => { sharing = !sharing; store.set('bansko-loc-on', sharing); if (!sharing) { stopWatch(); fetch(`${FB}/r/${st.room}/${st.me}.json`, {method: 'DELETE'}).catch(() => {}); delete people[st.me]; draw() } else hereNow(); status() };
+  $('locme').onclick = () => { stopWatch(); st.me = null; store.set('bansko-loc', st); render() };
+  $('ppl').addEventListener('click', e => { const r = e.target.closest('.r[data-id]'); const p = r && people[r.dataset.id]; if (p && map) { map.setView([p.la, p.lo], 16); $('lmap').scrollIntoView({behavior: 'smooth', block: 'center'}) } });
+  draw(); status();
+  crypto.subtle.importKey('raw', unb64(st.key), 'AES-GCM', false, ['encrypt', 'decrypt']).then(k => { key = k; listen(); autoStart() });
+  loadMap();
+}
+function status() {
+  const s = $('locstat'), h = $('lochere'), t = $('loctog'); if (!s) return;
+  const me = byId[st.me], w = inWindow();
+  h.disabled = t.disabled = !w;
+  t.textContent = sharing ? 'עצירת השיתוף' : 'הפעלת השיתוף';
+  s.innerHTML = !w ? (clock() < OPEN ? 'השיתוף נפתח ב-<bdi dir="ltr">6.1</bdi>, ביום הטיסה.' : 'השיתוף נסגר בסוף הטיול.')
+    : !sharing ? 'השיתוף כבוי, אחרים לא רואים אותך.'
+    : `משתף/ת בתור <b>${esc(me.name)}</b>${lastSent ? ` · נשלח ${ago(lastSent)}` : ''}`;
+}
+function loadMap() {
+  const go = () => {
+    if (!$('lmap') || map) return;
+    map = L.map('lmap', {zoomControl: true}).setView([41.80, 23.45], 13);
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+    L.tileLayer('https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png', {maxZoom: 18, attribution: 'מסלולים: <a href="https://www.opensnowmap.org">OpenSnowMap</a>'}).addTo(map);
+    new ResizeObserver(() => map.invalidateSize()).observe($('lmap'));
+    draw();
+  };
+  if (window.L) return go();
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/leaflet.css'; document.head.appendChild(l);
+  const sc = document.createElement('script'); sc.src = 'vendor/leaflet.js'; sc.onload = go; document.head.appendChild(sc);
+}
+function draw() {
+  const list = $('ppl'); if (!list) return;
+  const rows = WHO.map(w => ({...w, p: people[w.id]})).sort((a, b) => (b.p ? b.p.t : 0) - (a.p ? a.p.t : 0));
+  list.innerHTML = rows.map(w => `<button type="button" class="r${w.p ? '' : ' none'}" data-id="${w.id}">${w.svg}<b>${esc(w.name)}${w.id === st.me ? ' (אני)' : ''}</b><small>${w.p ? ago(w.p.t) : 'עוד לא שיתף/ה'}</small></button>`).join('');
+  store.set('bansko-loc-ppl', people);
+  if (!map) return;
+  const pts = [];
+  for (const w of WHO) {
+    const p = people[w.id];
+    if (!p) { if (pins[w.id]) { pins[w.id].remove(); delete pins[w.id] } continue }
+    const old = Date.now() - p.t > 3600e3;
+    const icon = L.divIcon({className: 'pin', html: `<div class="pinb${old ? ' old' : ''}${w.id === st.me ? ' me' : ''}">${w.svg}<span>${esc(w.name)} · ${ago(p.t)}</span></div>`, iconSize: [120, 64], iconAnchor: [60, 60]});
+    if (pins[w.id]) pins[w.id].setLatLng([p.la, p.lo]).setIcon(icon); else pins[w.id] = L.marker([p.la, p.lo], {icon, zIndexOffset: w.id === st.me ? 1000 : 0}).addTo(map);
+    if (Date.now() - p.t < 12 * 3600e3) pts.push([p.la, p.lo]);
+  }
+  if (pts.length > fitted) { fitted = pts.length; pts.length > 1 ? map.fitBounds(pts, {padding: [50, 50], maxZoom: 15}) : map.setView(pts[0], 15) }
+}
+async function setPerson(id, rec) {
+  if (!byId[id]) return;
+  if (!rec || !rec.d) delete people[id];
+  else try { people[id] = await unseal(rec.d) } catch (e) { return }
+}
+function listen() {
+  if (es) es.close();
+  es = new EventSource(`${FB}/r/${st.room}.json`);
+  const on = async e => {
+    const {path, data} = JSON.parse(e.data), seg = path.split('/').filter(Boolean);
+    if (!seg.length) { const next = {}; for (const id of Object.keys(data || {})) { try { next[id] = await unseal(data[id].d) } catch (x) {} } people = Object.fromEntries(Object.entries(next).filter(([id]) => byId[id])); }
+    else if (seg.length === 1) await setPerson(seg[0], data);
+    else if (seg[1] === 'd') await setPerson(seg[0], data ? {d: data} : null);
+    draw();
+  };
+  es.addEventListener('put', on); es.addEventListener('patch', e => { const {path, data} = JSON.parse(e.data); Promise.all(Object.keys(data || {}).map(k => setPerson((path + '/' + k).split('/').filter(Boolean)[0], data[k]))).then(draw) });
+}
+async function send(pos, force) {
+  if (!key || !sharing || !inWindow() || !st.me) return;
+  const {latitude: la, longitude: lo, accuracy: a} = pos.coords;
+  const moved = lastPos ? map && window.L ? L.latLng(la, lo).distanceTo(lastPos) : 999 : 999;
+  if (!force && Date.now() - lastSent < 30e3 && moved < 30) return;
+  const o = {la: +la.toFixed(5), lo: +lo.toFixed(5), a: Math.round(a), t: Date.now()};
+  lastSent = o.t; lastPos = [la, lo];
+  people[st.me] = o; draw(); status();
+  try { await fetch(`${FB}/r/${st.room}/${st.me}.json`, {method: 'PUT', body: JSON.stringify({d: await seal(o)})}) } catch (e) {}
+}
+const geoErr = e => { if (e.code === 1) { stopWatch(); const s = $('locstat'); if (s) s.textContent = 'אין הרשאת מיקום. צריך לאשר מיקום לאתר בהגדרות הדפדפן.' } };
+function startWatch() { if (watch == null && navigator.geolocation && document.visibilityState === 'visible') watch = navigator.geolocation.watchPosition(p => send(p), geoErr, {enableHighAccuracy: true, maximumAge: 15000, timeout: 30000}) }
+function stopWatch() { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null }
+function hereNow() {
+  if (!navigator.geolocation) return toast('הטלפון לא תומך במיקום');
+  if (!sharing) { sharing = true; store.set('bansko-loc-on', true) }
+  navigator.geolocation.getCurrentPosition(p => { send(p, true).then(() => { toast('המיקום נשלח'); if (map) map.setView([p.coords.latitude, p.coords.longitude], 15) }); startWatch() }, geoErr, {enableHighAccuracy: true, timeout: 20000});
+}
+async function autoStart() {
+  if (!sharing || !inWindow()) return;
+  try { const q = await navigator.permissions.query({name: 'geolocation'}); if (q.state !== 'granted') return } catch (e) {}
+  startWatch();
+}
+document.addEventListener('visibilitychange', () => { if (!st || !st.me || !$('lmap')) return; if (document.hidden) stopWatch(); else { autoStart(); draw() } });
+setInterval(() => { if ($('lmap') && !document.hidden) { draw(); status() } }, 30e3);
+render();
 }
 $('kitlist').addEventListener('change', e => {kit[KIT[e.target.dataset.i]] = e.target.checked; store.set('bansko-kit2', kit); kitCount()});
 kitCount();
