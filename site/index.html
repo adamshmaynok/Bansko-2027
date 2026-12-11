@@ -1082,7 +1082,7 @@ $('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input t
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });
 }
 {
-const FB = ''; // Firebase Realtime Database URL, e.g. https://bansko-2027-default-rtdb.europe-west1.firebasedatabase.app
+const FB = 'https://bansko2027-default-rtdb.europe-west1.firebasedatabase.app'; // Firebase Realtime Database URL, e.g. https://bansko-2027-default-rtdb.europe-west1.firebasedatabase.app
 const VER = '165c36a80095f6938f07c42c669fb25de80de64e1500066676f4332e8b4530e5';
 const OPEN = Date.parse('2027-01-06T00:00:00+02:00'), CLOSE = Date.parse('2027-01-12T00:00:00+02:00');
 const LOCKSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
