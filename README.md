@@ -10,7 +10,9 @@ footprints and satellite colours, built from OpenStreetMap, SRTM and
 Sentinel-2 data (credits below). The cars use the real dimensions and
 performance of well-known models, without brand names or badges.
 
-**Play it online:** https://adamshmaynok.github.io/street-racer-prototype/game/ (the site root is now a separate trip page, kept in `site/`)
+**Bansko 2027 trip page:** https://adamshmaynok.github.io/bansko-2027/ (kept in `site/`)
+
+**Play the game online:** https://adamshmaynok.github.io/bansko-2027/game/
 (a desktop browser with a keyboard or gamepad; there are no touch controls).
 
 ### Publishing updates
