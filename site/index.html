@@ -140,6 +140,7 @@ body{padding-bottom:calc(70px + var(--sb))}
 .alert.warn{background:color-mix(in srgb,#ff9f0a 16%,var(--tile))}.alert.warn svg{color:#c93400}
 .alert.good{background:color-mix(in srgb,var(--blue) 12%,var(--tile))}.alert.good svg{color:var(--blue)}
 .alert.calm svg{color:#34c759}
+.bring{margin-top:28px;padding:4px 0}.bring .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;min-height:52px;border-bottom:1px solid var(--line)}.bring .r:last-child{border:0}.bring .r span{min-width:0}.bring .r small{display:block;color:var(--mute);font-size:13px}.bring .who{flex:none;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--green,#34c759) 16%,transparent);color:var(--green,#248a3d)}.bring .who.no{background:color-mix(in srgb,var(--orange,#ff9500) 16%,transparent);color:var(--orange,#c93400)}.bring .empty{padding:16px 20px;color:var(--mute);font-size:15px}.live{margin-top:16px}.live ol{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.7}.live p{margin:0 0 10px;font-size:16px}
 .idp{margin-top:16px}.idp p{margin:0 0 12px;font-size:16px}.idp .kv{font-size:15px}
 .road{margin-top:16px}.road p{margin:0}
 .roadwx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -481,7 +482,7 @@ footer p{margin:0 0 8px}
 </div></section>
 
 
-<div class="wrap subnav pane" data-tab="prep"><a href="#learn">לומדים לגלוש</a><a href="#tips">טיפים</a><a href="#kit">ציוד</a></div>
+<div class="wrap subnav pane" data-tab="prep"><a href="#learn">לומדים לגלוש</a><a href="#tips">טיפים</a><a href="#kit">ציוד</a><a href="#bring">מי מביא מה</a></div>
 <section id="learn" class="pane" data-tab="prep"><div class="wrap">
   <div class="eyebrow">בית ספר</div>
   <h2>לומדים לגלוש.</h2>
@@ -531,6 +532,13 @@ footer p{margin:0 0 8px}
   </div>
   <p class="small" style="margin-top:10px">הסימונים ברשימה נשמרים רק בטלפון שלך.</p>
 </div></section>
+
+<section id="bring" class="pane" data-tab="prep"><div class="wrap">
+  <div class="kithead"><div><div class="eyebrow">ציוד משותף</div><h2>מי מביא מה.</h2></div><div class="small" id="bringcount"></div></div>
+  <p class="lead">רשימה אחת לכל הקבוצה, בגוגל שיטס. כותבים את השם ליד מה שלוקחים, כדי שלא יגיעו שלושה רמקולים ואפס מטענים.</p>
+  <div class="tile bring" id="bringlist"><div class="empty">טוען את הרשימה…</div></div>
+  <div class="acts"><a class="act" href="https://docs.google.com/spreadsheets/d/1kZE3vF-r5Vs2yCJ2qFuICHFO2FUqEPUGDP4HPa0zeqU/edit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספה ועריכה ברשימה</a></div>
+</div></section>
 <section id="sos" class="pane" data-tab="sos"><div class="wrap">
   <div class="eyebrow">חירום</div>
   <h2>מספרים שחייבים.</h2>
@@ -542,6 +550,10 @@ footer p{margin:0 0 8px}
     <a class="tile wide" href="tel:+97239771111"><b>+972 3 977 1111</b><span>אל על</span></a>
   </div>
   <div class="tile tc where"><h3>איפה אנחנו גרים</h3><p>להגיד לנהג מונית או לאמבולנס:</p><b dir="ltr">Mountain Hawk Park, 130 Betolovoto, Bansko</b><button type="button" class="qr" data-qr="qr-villa.svg" data-cap="סריקה פותחת ניווט לווילה"><img src="qr-villa.svg" alt="קוד QR לניווט לווילה"><span>סריקה פותחת ניווט לווילה. לחיצה מגדילה.</span></button><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לווילה</a></div></div>
+  <div class="tile tc live"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>שיתוף מיקום חי</h3>
+    <p>כל בוקר לפני שעולים להר, כל אחד משתף מיקום חי בקבוצת הווטסאפ. ככה רואים על מפה אחת איפה כולם, ומי שהלך לאיבוד נמצא מהר.</p>
+    <ol><li>פותחים את קבוצת הווטסאפ של הטיול</li><li>לוחצים על <b>📎</b> (באייפון: <b>+</b>) ובוחרים <b>מיקום</b></li><li><b>שיתוף מיקום חי</b>, ובוחרים <b>8 שעות</b></li></ol>
+    <p class="small" style="margin-top:10px">בקור הסוללה נגמרת מהר: טלפון בכיס פנימי, קרוב לגוף, וסוללה ניידת בתיק.</p></div>
 </div></section>
 </main>
 
@@ -1011,6 +1023,33 @@ if (!kit) {const old = store.get('bansko-kit', {}); kit = {}; KIT_V1.forEach((k,
 $('kitmore').textContent = `כל ${KIT.length} הפריטים`;
 const kitCount = () => {$('kitcount').textContent = `${KIT.filter(k=>kit[k]).length} מתוך ${KIT.length} פריטים`};
 $('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input type="checkbox" data-i="${i}" ${kit[k]?'checked':''}><span>${esc(k)}</span></label>`).join('');
+{
+  const SID = '1kZE3vF-r5Vs2yCJ2qFuICHFO2FUqEPUGDP4HPa0zeqU', box = $('bringlist');
+  const show = rows => {
+    rows = rows.filter(r => r[0]);
+    if (!rows.length) { box.innerHTML = '<div class="empty">הרשימה ריקה. פותחים אותה ומוסיפים פריט.</div>'; $('bringcount').textContent=''; return }
+    const done = rows.filter(r => r[1]).length;
+    $('bringcount').textContent = `${done} מתוך ${rows.length} סגורים`;
+    box.innerHTML = rows.map(r => `<div class="r"><span>${esc(r[0])}${r[2]?`<small>${esc(r[2])}</small>`:''}</span><span class="who${r[1]?'':' no'}">${r[1]?esc(r[1]):'עוד פתוח'}</span></div>`).join('');
+    try { localStorage.setItem('bansko-bring', JSON.stringify(rows)) } catch(e) {}
+  };
+  const cached = () => { try { const c = JSON.parse(localStorage.getItem('bansko-bring')); if (c) { show(c); return true } } catch(e) {} return false };
+  window.__bring = res => {
+    try {
+      if (res.status === 'error') throw 0;
+      show(res.table.rows.map(r => [0,1,2].map(i => { const c = r.c[i]; return c && c.v != null ? String(c.f || c.v).trim() : '' })));
+    } catch(e) { if (!cached()) box.innerHTML = '<div class="empty">אי אפשר לטעון את הרשימה כרגע. אפשר לפתוח אותה בכפתור למטה.</div>' }
+  };
+  const load = () => {
+    const sc = document.createElement('script');
+    sc.src = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=responseHandler:__bring&headers=1&t=${Date.now()}`;
+    sc.onerror = () => { if (!cached()) box.innerHTML = '<div class="empty">אין חיבור. הרשימה תיטען כשיחזור.</div>' };
+    sc.onload = () => sc.remove();
+    document.head.appendChild(sc);
+  };
+  cached(); load();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });
+}
 $('kitlist').addEventListener('change', e => {kit[KIT[e.target.dataset.i]] = e.target.checked; store.set('bansko-kit2', kit); kitCount()});
 kitCount();
 
