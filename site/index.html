@@ -102,6 +102,7 @@ body{padding-bottom:calc(70px + var(--sb))}
 .alert.warn{background:color-mix(in srgb,#ff9f0a 16%,var(--tile))}.alert.warn svg{color:#c93400}
 .alert.good{background:color-mix(in srgb,var(--blue) 12%,var(--tile))}.alert.good svg{color:var(--blue)}
 .alert.calm svg{color:#34c759}
+.idp{margin-top:16px}.idp p{margin:0 0 12px;font-size:16px}.idp .kv{font-size:15px}
 .road{margin-top:16px}.road p{margin:0}
 .roadwx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .roadwx>div{background:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px}
@@ -463,7 +464,19 @@ footer p{margin:0 0 8px}
 <section id="kit" class="pane" data-tab="prep"><div class="wrap">
   <div class="kithead"><div><div class="eyebrow">רשימת ציוד</div><h2>מה בתיק.</h2></div><div class="small" id="kitcount"></div></div>
   <div class="tile list clip" id="kitlist"></div>
-  <button type="button" class="more-btn" data-clip="kitlist">כל 22 הפריטים</button>
+  <button type="button" class="more-btn" data-clip="kitlist" id="kitmore">כל הפריטים</button>
+  <div class="tile tc idp" id="idp">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.6-1.4 1.6-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13h3"/></svg>רישיון נהיגה בינלאומי</h3>
+    <p>כל מי שינהג באחד משלושת הרכבים צריך אותו. הרישיון הישראלי לא כתוב באותיות לטיניות, ולכן חברות ההשכרה בבולגריה דורשות רישיון בינלאומי <b>יחד עם</b> הרישיון הישראלי. אחד בלי השני לא מספיק.</p>
+    <dl class="kv">
+      <dt>איפה</dt><dd>בתחנת צילום מורשית של משרד התחבורה: סניפי ממסי, חלק מסניפי אופטיקנה וחלק ממשרדי הרישוי.</dd>
+      <dt>מה להביא</dt><dd>את כרטיס רישיון הנהיגה בתוקף. מצטלמים במקום ומקבלים את הרישיון מיד.</dd>
+      <dt>לא אפשרי</dt><dd>באינטרנט, בשדה התעופה או דרך מישהו אחר. כל נהג מגיע בעצמו.</dd>
+      <dt>תוקף</dt><dd>3 שנים, או עד שהרישיון הישראלי פג.</dd>
+    </dl>
+    <div class="acts"><a class="act" href="https://www.gov.il/he/Departments/DynamicCollectors/photo_driving_license_stock" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>תחנות ההנפקה</a><a class="act" href="https://www.gov.il/he/service/license-international" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>ההסבר במשרד התחבורה</a></div>
+    <p class="small" style="margin-top:10px">כדאי גם לבדוק בתנאי חברת ההשכרה: גיל מינימלי, ותק ברישיון, ושהפיקדון הוא בכרטיס אשראי של הנהג הראשי.</p>
+  </div>
   <p class="small" style="margin-top:10px">הסימונים ברשימה נשמרים רק בטלפון שלך.</p>
 </div></section>
 <section id="sos" class="pane" data-tab="sos"><div class="wrap">
@@ -789,8 +802,8 @@ $('pmapbtn').addEventListener('click', () => {$('lbimg').src = $('pmapimg').src;
 
 /* show-all buttons for the long lists */
 document.querySelectorAll('.more-btn').forEach(b => {
-  const label = b.textContent;
-  b.addEventListener('click', () => {const el = $(b.dataset.clip), all = el.classList.toggle('all'); b.textContent = all ? 'פחות' : label; if (!all) el.scrollIntoView({block:'start'})});
+  let label;
+  b.addEventListener('click', () => {label ??= b.textContent;const el = $(b.dataset.clip), all = el.classList.toggle('all'); b.textContent = all ? 'פחות' : label; if (!all) el.scrollIntoView({block:'start'})});
 });
 
 
@@ -872,12 +885,15 @@ const TIPS = [
 ];
 $('tipgrid').innerHTML = TIPS.map(([h,p]) => `<div class="tile tip"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
-/* kit (same storage key as the first version) */
-const KIT = ['דרכון','ביטוח נסיעות עם ספורט חורף','מעיל סקי','מכנסי סקי','שכבה תרמית עליונה','שכבה תרמית תחתונה','פליז','גרבי סקי (3 זוגות לפחות)','כפפות','כובע גרב','באף / חם צוואר','משקפי סקי','משקפי שמש','קרם הגנה SPF50','שפתון הגנה','קסדה (או שוכרים)','מטען + סוללה ניידת','מתאם חשמל אירופאי','בגד ים לספא','נעלי שלג לעיר','תרופות אישיות','רמקול לאפטר-סקי'];
-let kit = store.get('bansko-kit', {});
-const kitCount = () => {$('kitcount').textContent = `${KIT.filter((_,i)=>kit[i]).length} מתוך ${KIT.length} פריטים`};
-$('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input type="checkbox" data-i="${i}" ${kit[i]?'checked':''}><span>${esc(k)}</span></label>`).join('');
-$('kitlist').addEventListener('change', e => {kit[e.target.dataset.i] = e.target.checked; store.set('bansko-kit', kit); kitCount()});
+/* kit: ticks are saved by item name, so adding items never moves them (older saves were by position) */
+const KIT = ['דרכון','רישיון נהיגה (הכרטיס עצמו)','רישיון נהיגה בינלאומי','כרטיס אשראי לפיקדון בהשכרה','ביטוח נסיעות עם ספורט חורף','מעיל סקי','מכנסי סקי','שכבה תרמית עליונה','שכבה תרמית תחתונה','פליז','גרבי סקי (3 זוגות לפחות)','כפפות','כובע גרב','באף / חם צוואר','משקפי סקי','משקפי שמש','קרם הגנה SPF50','שפתון הגנה','קסדה (או שוכרים)','מטען + סוללה ניידת','מתאם חשמל אירופאי','בגד ים לספא','נעלי שלג לעיר','תרופות אישיות','רמקול לאפטר-סקי'];
+const KIT_V1 = KIT.filter(k => !['רישיון נהיגה (הכרטיס עצמו)','רישיון נהיגה בינלאומי','כרטיס אשראי לפיקדון בהשכרה'].includes(k));
+let kit = store.get('bansko-kit2', null);
+if (!kit) {const old = store.get('bansko-kit', {}); kit = {}; KIT_V1.forEach((k,i) => {if (old[i]) kit[k] = true}); store.set('bansko-kit2', kit)}
+$('kitmore').textContent = `כל ${KIT.length} הפריטים`;
+const kitCount = () => {$('kitcount').textContent = `${KIT.filter(k=>kit[k]).length} מתוך ${KIT.length} פריטים`};
+$('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input type="checkbox" data-i="${i}" ${kit[k]?'checked':''}><span>${esc(k)}</span></label>`).join('');
+$('kitlist').addEventListener('change', e => {kit[KIT[e.target.dataset.i]] = e.target.checked; store.set('bansko-kit2', kit); kitCount()});
 kitCount();
 
 }
