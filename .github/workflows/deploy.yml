@@ -1,4 +1,5 @@
-# Every push to main runs the tests, builds the game and publishes it to GitHub Pages.
+# Every push to main runs the tests, builds the game and publishes GitHub Pages:
+# the Bansko trip page (site/) at the root and the game at /game/.
 name: Deploy to GitHub Pages
 
 on:
@@ -27,9 +28,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The Bansko trip page is the site's home page; the game lives on at /game/.
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          cp -r dist _site/game
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: _site
 
   deploy:
     needs: build
