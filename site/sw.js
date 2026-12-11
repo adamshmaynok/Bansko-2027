@@ -1,6 +1,6 @@
 // Keeps the trip page usable offline (on the mountain without signal): the page, its icons and the
 // last lift status come from the cache when the network is down. Everything else goes to the network.
-const CACHE = 'bansko-2027-v24';
+const CACHE = 'bansko-2027-v25';
 const CORE = ['./', './index.html', './trip.ics', './qr-villa.svg', './qr-site.svg', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './fonts/heebo-hebrew.woff2', './fonts/heebo-latin.woff2'];
 
 self.addEventListener('install', (e) => {

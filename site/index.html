@@ -33,7 +33,7 @@
    COLOUR and TYPE: #f5f5f7 ground, white tiles, near-black ink, one blue. System SF font, Heebo fallback.
    LAYOUT: centred column up to 1080px; tiles in a grid that collapses to one column on a phone. */
 :root{
-  --bg:#f5f5f7;--tile:#ffffff;--ink:#1d1d1f;--mute:#6e6e73;--line:rgba(0,0,0,.08);--blue:#0071e3;--blue2:#2997ff;
+  --bg:#f5f5f7;--tile:#ffffff;--ink:#1d1d1f;--mute:#6e6e73;--line:rgba(0,0,0,.08);--blue:#0058b8;--blue2:#2997ff;
   --sh:0 2px 6px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.06);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Heebo","Helvetica Neue",Arial,sans-serif;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)
@@ -101,7 +101,7 @@ body[data-cur=mountain] .subnav[data-tab=mountain],body[data-cur=prep] .subnav[d
 .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:var(--mute);font-size:11px;font-weight:600;border-radius:12px}
 .tabbar svg{width:25px;height:25px}
 .tabbar a[aria-current=page]{color:var(--blue)}
-.tabbar a.red[aria-current=page]{color:#ff3b30}
+.tabbar a.red[aria-current=page]{color:#d70015}
 @media(min-width:821px){.tabbar{inset:auto auto calc(18px + var(--sb)) 50%;transform:translateX(-50%);width:540px;border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.12)}.tabbar a{flex-direction:row;gap:8px;font-size:14px;min-height:44px}.tabbar svg{width:20px;height:20px}}
 body{padding-bottom:calc(70px + var(--sb))}
 .where{margin-top:16px}.where p{margin:0 0 4px;color:var(--mute);font-size:15px}.where b{display:block;font-size:19px;text-align:right}
@@ -142,7 +142,7 @@ body{padding-bottom:calc(70px + var(--sb))}
 .alert.warn{background:color-mix(in srgb,#ff9f0a 16%,var(--tile))}.alert.warn svg{color:#c93400}
 .alert.good{background:color-mix(in srgb,var(--blue) 12%,var(--tile))}.alert.good svg{color:var(--blue)}
 .alert.calm svg{color:#34c759}
-.bring{margin-top:28px;padding:4px 0}.bring .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;min-height:52px;border-bottom:1px solid var(--line)}.bring .r:last-child{border:0}.bring .r span{min-width:0}.bring .r small{display:block;color:var(--mute);font-size:13px}.bring .who{flex:none;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--green,#34c759) 16%,transparent);color:var(--green,#248a3d)}.bring .who.no{background:color-mix(in srgb,var(--orange,#ff9500) 16%,transparent);color:var(--orange,#c93400)}.bring .empty{padding:16px 20px;color:var(--mute);font-size:15px}.live{margin-top:16px}.live ol{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.7}.live p{margin:0 0 10px;font-size:16px}
+.bring{margin-top:28px;padding:4px 0}.bring .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;min-height:52px;border-bottom:1px solid var(--line)}.bring .r:last-child{border:0}.bring .r span{min-width:0}.bring .r small{display:block;color:var(--mute);font-size:13px}.bring .who{flex:none;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--green,#34c759) 16%,transparent);color:var(--green,#1d7a34)}.bring .who.no{background:color-mix(in srgb,var(--orange,#ff9500) 16%,transparent);color:var(--orange,#c93400)}.bring .empty{padding:16px 20px;color:var(--mute);font-size:15px}.live{margin-top:16px}.live ol{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.7}.live p{margin:0 0 10px;font-size:16px}
 .whoblock{margin-top:28px}.whoblock h3{font-size:21px;font-weight:600;margin-bottom:4px}.whogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.whogrid .tile{padding:16px 10px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.whogrid svg{width:72px;height:72px;margin-bottom:6px}.whogrid b{font-size:17px}.whogrid span{font-size:13px;color:var(--mute);line-height:1.3}@media(max-width:640px){.whogrid{gap:8px}.whogrid .tile{border-radius:18px;padding:12px 6px}.whogrid svg{width:68px;height:68px}}
 .lock{margin-top:24px}.lock p{margin:0 0 12px;font-size:16px}.lockrow{display:flex;gap:8px;margin-top:6px}.lockrow input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 14px;font-size:17px}.lock .err{color:#ff3b30;font-size:15px;margin:10px 0 0}
 button.act{border:0;font-family:inherit;cursor:pointer}button.act:disabled{opacity:.45;cursor:default}.act.ghost{background:none;box-shadow:inset 0 0 0 1px var(--line);color:inherit}
@@ -154,6 +154,7 @@ button.act{border:0;font-family:inherit;cursor:pointer}button.act:disabled{opaci
 .meetbar{margin-top:12px}.meetbar>.act svg,.meet p svg{width:18px;height:18px;flex:none}.meet{padding:14px 18px}.meet p{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:600}.meet p svg{color:#ff9500}.meet small{color:var(--mute);font-weight:400;font-size:14px}.meet .acts{margin-top:10px}.meet.on{box-shadow:inset 0 0 0 2px #ff9500}.meet.on p{font-weight:400}.meetrow{display:flex;align-items:center;gap:10px;margin-top:10px}.meetrow input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:17px}#lmap.picking{cursor:crosshair}
 .meetpin{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.meetpin svg{width:34px;height:34px;color:#fff;background:#ff9500;border-radius:50%;padding:7px;box-sizing:border-box}.meetpin span{font:700 12px/1.3 -apple-system,system-ui,sans-serif;background:#ff9500;color:#fff;border-radius:8px;padding:1px 7px;margin-top:2px;white-space:nowrap;direction:rtl}
 .eatgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}.eat{padding:18px 0 6px}.eat h3{font-size:19px;font-weight:600;padding:0 20px 6px}.eat .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--line)}.eat .r b{display:block;font-size:17px}.eat .r span{display:block;color:var(--mute);font-size:14px;line-height:1.4}.eat .act{flex:none;min-height:40px;padding:7px 14px;font-size:14px}.eat .act svg{width:16px;height:16px}@media(max-width:820px){.eatgrid{grid-template-columns:1fr}}
+.camnote a,p.small a{text-decoration:underline;text-underline-offset:2px}
 .linkbtn{background:none;border:0;color:var(--blue);font:inherit;padding:0;cursor:pointer}
 .album{margin-top:16px}.album p{margin:0 0 4px;font-size:16px}
 .idp{margin-top:16px}.idp p{margin:0 0 12px;font-size:16px}.idp .kv{font-size:15px}
@@ -177,7 +178,7 @@ button.act{border:0;font-family:inherit;cursor:pointer}button.act:disabled{opaci
 .ring{width:26px;height:26px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:3}
 .ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--blue);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ff3b30;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#d70015;white-space:nowrap}@media (prefers-color-scheme:dark){.badge{color:#ff453a}}
 .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:bl 1.4s infinite}
 @keyframes bl{50%{opacity:.25}}
 .thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -281,7 +282,7 @@ button.act{border:0;font-family:inherit;cursor:pointer}button.act:disabled{opaci
 .leg .mid b{display:block;color:var(--ink);font-size:15px}
 .leg .arr{text-align:left}
 .leg .fs{grid-column:1/-1;margin-top:-2px;font-size:14px;font-weight:600}
-.fs.ok{color:#248a3d}.fs.late{color:#c93400}.fs.bad{color:#ff3b30}
+.fs.ok{color:#1d7a34}.fs.late{color:#c93400}.fs.bad{color:#ff3b30}
 .fstat{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .note{margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#ff9f0a 14%,transparent);font-size:15px}
 .facts2{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
@@ -312,7 +313,7 @@ button.act{border:0;font-family:inherit;cursor:pointer}button.act:disabled{opaci
 .li span{direction:ltr}
 .st{font-size:13px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .st::before{content:"";width:9px;height:9px;border-radius:50%;background:#c7c7cc}
-.st.on{color:#248a3d}.st.on::before{background:#34c759}
+.st.on{color:#1d7a34}.st.on::before{background:#34c759}
 .pmap{margin-top:16px}
 .pmap button{display:block;width:100%;border:0;padding:0;background:#e8eef5;cursor:zoom-in}
 .pmap img{display:block;width:100%;max-height:760px;object-fit:contain}
@@ -371,11 +372,13 @@ footer p{margin:0 0 8px}
 .nav .mini{margin-right:auto;margin-left:0}
 .ontrip .cd,.ontrip .prog{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* dark-mode contrast fixes (kept last so they win) */
+@media (prefers-color-scheme:dark){.st.on,.fs.ok,.bring .who{color:#30d158}.fs.late,.bring .who.no{color:#ff9f0a}.pill{background:#0a6ccf}.alert span{color:#b4b4b9}.tabbar a.red[aria-current=page]{color:#ff453a}}
 </style>
 </head>
 <body data-cur="trip">
 
-<div class="nav"><div class="wrap">
+<div class="nav" role="region" aria-label="סרגל עליון"><div class="wrap">
   <b>בנסקו 2027</b>
   <span class="mini" id="mini"></span>
 </div></div>
@@ -626,14 +629,16 @@ const NOW_Q = new URLSearchParams(location.search).get('now');
 const clock = () => NOW_Q ? new Date(NOW_Q).getTime() + (Date.now() - LOADED) : Date.now();
 const LOADED = Date.now();
 const DAY1 = new Date('2027-01-06T00:00:00+02:00').getTime(), HOME = new Date('2027-01-11T14:00:00+02:00').getTime();
+// The first and last days are travel days: the trip tab (flights, cars, road) opens first, not the mountain.
+const travelDay = () => {const n = clock(); return n >= DAY1 && n < DAY1 + 15.5*36e5 ? 'out' : n >= Date.parse('2027-01-11T00:00:00+02:00') && n < HOME ? 'home' : ''};
 const tripMode = () => {
   const now = clock(); if (now < DAY1) return false;
   document.body.classList.add('ontrip');
-  const day = Math.min(6, Math.floor((now - DAY1)/864e5) + 1), done = now >= HOME;
-  $('title').textContent = done ? 'חזרנו. עד הפעם הבאה.' : `יום ${day} מתוך 6 בבנסקו.`;
-  document.querySelector('.hero .lead').textContent = done ? 'היה מטורף. התמונות, המצלמות והתחזית נשארים כאן.' : 'מה פתוח, מה המצב בהר ומה התחזית, ישר כשנכנסים.';
+  const day = Math.min(6, Math.floor((now - DAY1)/864e5) + 1), done = now >= HOME, travel = travelDay();
+  $('title').textContent = done ? 'חזרנו. עד הפעם הבאה.' : travel === 'out' ? 'היום טסים לבנסקו.' : travel === 'home' ? 'היום חוזרים הביתה.' : `יום ${day} מתוך 6 בבנסקו.`;
+  document.querySelector('.hero .lead').textContent = done ? 'היה מטורף. התמונות, המצלמות והתחזית נשארים כאן.' : travel === 'out' ? 'טיסה, דקטלון ונסיעה להר. כל הפרטים כאן.' : travel === 'home' ? 'מחזירים רכבים בשדה ב-09:00 וממריאים ב-11:20.' : 'מה פתוח, מה המצב בהר ומה התחזית, ישר כשנכנסים.';
   $('mini').textContent = done ? 'בנסקו 2027' : `יום ${day} מתוך 6`;
-  document.querySelector('.hero .share').innerHTML = done ? '<a class="pill" href="#album">לאלבום התמונות</a>' : '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#album">אלבום משותף</a>';
+  document.querySelector('.hero .share').innerHTML = done ? '<a class="pill" href="#album">לאלבום התמונות</a>' : travel === 'out' ? '<a class="pill" href="#trip">הטיסה והדרך</a><a class="pill ghost" href="#road">מצב הכביש</a>' : travel === 'home' ? '<a class="pill" href="#trip">הטיסה הביתה</a><a class="pill ghost" href="#album">אלבום משותף</a>' : '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#album">אלבום משותף</a>';
   return true;
 };
 const MILES = [
@@ -641,7 +646,7 @@ const MILES = [
   [15, 'זה הזמן להוציא רישיון נהיגה בינלאומי ולסגור ביטוח', '#idp'],
   [8, 'שבועיים לטיסה: לעבור על רשימת הציוד', '#kit'],
   [1, 'שבוע אחרון: התחזית לימי הטיול כבר כאן', '#tripfc'],
-  [0, 'מחר טסים! להיות בנתב״ג ב-04:25, טרמינל 3', '#trip']
+  [0, 'להיות בנתב״ג ב-04:25, טרמינל 3. כל הפרטים כאן', '#trip']
 ];
 const tick = () => {
   if (document.body.classList.contains('ontrip')) return;
@@ -650,7 +655,9 @@ const tick = () => {
   const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60;
   $('d').textContent = d; $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
   {const m = MILES.find(([min]) => d >= min); if (m) {const el = $('mile'); el.hidden = false; el.textContent = m[1]; el.href = m[2]}}
-  $('dword').textContent = d; $('mini').innerHTML = `<bdi>${d} ימים</bdi> · <bdi dir="ltr">${pad(h)}:${pad(m)}:${pad(s)}</bdi>`;
+  const hms = `<bdi dir="ltr">${pad(h)}:${pad(m)}:${pad(s)}</bdi>`;
+  if (d === 0) {if (!tick.zero) {tick.zero = 1; $('title').textContent = 'מחר טסים!'} $('mini').innerHTML = hms}
+  else {$('dword').textContent = d; $('mini').innerHTML = `<bdi>${d} ימים</bdi> · ${hms}`}
   $('bar').style.width = Math.min(100, Math.max(1, (now-START)/(TARGET-START)*100)) + '%';
   setTimeout(tick, 1000 - now%1000);
 };
@@ -705,12 +712,13 @@ const setMain = () => {
 // Cam snapshots are about 50 KB each. They refresh only while the mountain tab is on screen (not in
 // another tab or with the phone locked), and the small thumbnails every 5 minutes instead of every minute.
 const camsLive = () => !document.hidden && document.body.dataset.cur === 'mountain';
-let thumbStamp = camStamp, thumbsSeen = false;
+let thumbStamp = camStamp, thumbsSeen = false, camFail = false;
+$('camimg').addEventListener('error', () => {camFail = true}); $('camimg').addEventListener('load', () => {camFail = false});
 new IntersectionObserver(es => {thumbsSeen = es.some(e => e.isIntersecting)}).observe($('thumbs'));
 const refreshCams = () => {
   if (!camsLive()) return;
   camStamp = Date.now();
-  const main = new Image(); main.onload = () => {$('camimg').src = main.src}; main.src = camURL(CAMS[camSel], camStamp);
+  const main = new Image(); main.onload = () => {camFail = false; $('camimg').src = main.src}; main.onerror = () => {camFail = true}; main.src = camURL(CAMS[camSel], camStamp);
   if (thumbsSeen && camStamp - thumbStamp >= 5*60000) {thumbStamp = camStamp; document.querySelectorAll('.thumb img').forEach((im,i) => {const n = new Image(); n.onload = () => {im.src = n.src}; n.src = camURL(CAMS[i], camStamp)})}
 };
 const camsBack = () => {if (camsLive() && Date.now() - camStamp > 60000) {refreshCams(); sumImg()}};
@@ -721,7 +729,7 @@ setMain();
 setInterval(refreshCams, 60000);
 setInterval(() => {
   const sec = Math.floor((Date.now()-camStamp)/1000);
-  $('camago').textContent = sec < 5 ? 'עודכן עכשיו' : `לפני ${sec} שנ'`;
+  $('camago').textContent = camFail ? 'המצלמה לא זמינה כרגע' : sec < 5 ? 'עודכן עכשיו' : `לפני ${sec} שנ'`;
   $('ringfg').style.strokeDashoffset = (62.8 * Math.min(1, sec/60)).toFixed(1);
 }, 1000);
 $('thumbs').addEventListener('click', e => {const b = e.target.closest('.thumb'); if (!b) return; camSel = +b.dataset.i; setMain()});
@@ -823,7 +831,7 @@ const renderWx = () => {
   const hours = j.hourly.time.slice(h0, h0+24).map((tm,k) => {const i = h0+k; return `<div class="hr"><span>${k?tm.slice(11,13):'עכשיו'}</span>${ico(WMO(j.hourly.weather_code[i], j.hourly.is_day[i])[1])}<span>${deg(j.hourly.temperature_2m[i])}</span></div>`}).join('');
   $('sky').className = 'tile sky' + (kind ? ' k-'+kind : '');
   $('sky').innerHTML = `<div class="place">${esc(s.name)}</div><div class="temp">${deg(c.temperature_2m)}</div><div class="cond">${lbl}</div>
-    <div class="hl">גבוה: ${deg(D.temperature_2m_max[t])} &nbsp; נמוך: ${deg(D.temperature_2m_min[t])}</div><div class="hours">${hours}</div>`;
+    <div class="hl">גבוה: ${deg(D.temperature_2m_max[t])} &nbsp; נמוך: ${deg(D.temperature_2m_min[t])}</div><div class="hours" tabindex="0" role="region" aria-label="תחזית לפי שעות">${hours}</div>`;
   const lo = Math.min(...D.temperature_2m_min.slice(t,t+10)), hi = Math.max(...D.temperature_2m_max.slice(t,t+10)), span = Math.max(1, hi-lo);
   $('days').innerHTML = `<h3>תחזית ל-10 ימים</h3>` + D.time.slice(t,t+10).map((d,k) => {
     const i = k+t, mn = D.temperature_2m_min[i], mx = D.temperature_2m_max[i], sn = D.snowfall_sum[i]||0;
@@ -849,6 +857,7 @@ const loadWx = async () => {
   try {
     const keys = Object.keys(SPOTS);
     const res = await Promise.all(keys.map(k => fetch(api(SPOTS[k])).then(r => {if (!r.ok) throw new Error(r.status); return r.json()})));
+    if (!res.every(j => j && j.current && j.hourly && j.hourly.time && j.daily && j.daily.time)) throw new Error('bad data');
     keys.forEach((k,i) => W[k] = res[i]);
     renderWx();
     $('upd').textContent = 'עודכן ב-' + new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) + ' · Open-Meteo';
@@ -966,7 +975,16 @@ const renderSun = () => {
 setInterval(renderSun, 60000);
 
 const _loadWx = loadWx;
-const loadAll = async () => {await _loadWx(); renderTripFc(); renderAlerts(); renderSummit(); renderToday(); renderSun(); loadRoad()};
+const safe = f => {try {f()} catch (e) {}};
+const loadAll = async () => {
+  await _loadWx();
+  [renderTripFc, renderAlerts, renderSummit, renderToday, renderSun].forEach(safe); loadRoad();
+  if (!W.top) {
+    const none = 'אין תחזית כרגע. ננסה שוב בעוד כמה דקות.';
+    if ($('tripfcnote').textContent === 'טוען…') $('tripfcnote').textContent = none;
+    if (!$('todaylist').querySelector('li') || /טוען/.test($('todaylist').textContent)) $('todaylist').innerHTML = `<li>${none}</li>`;
+  }
+};
 loadAll(); setInterval(loadAll, 10*60*1000);
 
 /* lifts and slopes: status.json is written by the site's build every 30 minutes */
@@ -1008,7 +1026,7 @@ const go = (hash, smooth) => {
   const id = (hash || '').replace('#','');
   let tab = TAB_HOME[id], el = null;
   if (!tab && id) {el = $(id); tab = el && el.closest('.pane') ? el.closest('.pane').dataset.tab : null}
-  if (!tab) tab = document.body.classList.contains('ontrip') && clock() < HOME ? 'mountain' : 'trip';
+  if (!tab) tab = document.body.classList.contains('ontrip') && clock() < HOME && !travelDay() ? 'mountain' : 'trip';
   const changed = document.body.dataset.cur !== tab;
   document.body.dataset.cur = tab;
   tabLinks.forEach(a => a.dataset.t === tab ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
@@ -1098,17 +1116,20 @@ $('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input t
     try { localStorage.setItem('bansko-bring', JSON.stringify(rows)) } catch(e) {}
   };
   const cached = () => { try { const c = JSON.parse(localStorage.getItem('bansko-bring')); if (c) { show(c); return true } } catch(e) {} return false };
+  let answered = false;
   window.__bring = res => {
+    answered = true;
     try {
       if (res.status === 'error') throw 0;
       show(res.table.rows.map(r => [0,1,2].map(i => { const c = r.c[i]; return c && c.v != null ? String(c.f || c.v).trim() : '' })));
     } catch(e) { if (!cached()) box.innerHTML = '<div class="empty">אי אפשר לטעון את הרשימה כרגע. אפשר לפתוח אותה בכפתור למטה.</div>' }
   };
   const load = () => {
+    answered = false;
     const sc = document.createElement('script');
     sc.src = `https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=responseHandler:__bring&headers=1&t=${Date.now()}`;
     sc.onerror = () => { if (!cached()) box.innerHTML = '<div class="empty">אין חיבור. הרשימה תיטען כשיחזור.</div>' };
-    sc.onload = () => sc.remove();
+    sc.onload = () => {sc.remove(); setTimeout(() => {if (!answered && !cached()) box.innerHTML = '<div class="empty">אי אפשר לטעון את הרשימה כרגע. אפשר לפתוח אותה בכפתור למטה.</div>'}, 500)};
     document.head.appendChild(sc);
   };
   cached(); load();
@@ -1116,7 +1137,8 @@ $('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input t
 }
 {
 const FB = 'https://bansko2027-default-rtdb.europe-west1.firebasedatabase.app'; // Firebase Realtime Database URL, e.g. https://bansko-2027-default-rtdb.europe-west1.firebasedatabase.app
-const VER = '165c36a80095f6938f07c42c669fb25de80de64e1500066676f4332e8b4530e5';
+// Password check: a million PBKDF2 rounds, so each guess against this public value is slow.
+const VER = '0d1f6b43e797146f75f6c86f977cf670cd5266585ea8c6f33299aa1a2cd037b0';
 const OPEN = 0, CLOSE = Date.parse('2027-01-12T00:00:00+02:00');
 const LOCKSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const box = $('loc'), te = new TextEncoder();
@@ -1128,6 +1150,11 @@ let st = store.get('bansko-loc', null), key = null, map = null, pins = {}, peopl
 let sharing = store.get('bansko-loc-on', true);
 const inWindow = () => { const n = clock(); return n >= OPEN && n < CLOSE };
 const ago = t => { const d = (Date.now() - t) / 1000; return d < 60 ? 'עכשיו' : d < 3600 ? `לפני ${Math.round(d / 60)} דק׳` : d < 86400 ? `לפני ${Math.round(d / 3600)} שע׳` : 'לפני יותר מיום' };
+async function slowHex(pw) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt: te.encode('bansko-2027-verify'), iterations: 1000000, hash: 'SHA-256'}, base, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 async function derive(pw) {
   const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
   const k = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: te.encode('bansko-2027-map'), iterations: 150000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
@@ -1152,7 +1179,10 @@ function lockView() {
   $('lockf').addEventListener('submit', async e => {
     e.preventDefault();
     const pw = $('lockpw').value.trim().toLowerCase();
-    if (await hex('bansko-v1:' + pw) !== VER) { $('lockerr').hidden = false; $('lockpw').select(); return }
+    $('lockf').querySelector('button').disabled = true;
+    const ok = await slowHex(pw) === VER;
+    $('lockf').querySelector('button').disabled = false;
+    if (!ok) { $('lockerr').hidden = false; $('lockpw').select(); return }
     st = {room: (await hex('bansko-room:' + pw)).slice(0, 32), key: await derive(pw)};
     store.set('bansko-loc', st); render();
   });
