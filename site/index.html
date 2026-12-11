@@ -94,6 +94,19 @@ body[data-cur=mountain] .subnav[data-tab=mountain],body[data-cur=prep] .subnav[d
 @media(min-width:821px){.tabbar{inset:auto auto calc(18px + var(--sb)) 50%;transform:translateX(-50%);width:440px;border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.12)}.tabbar a{flex-direction:row;gap:8px;font-size:14px;min-height:44px}.tabbar svg{width:20px;height:20px}}
 body{padding-bottom:calc(70px + var(--sb))}
 .where{margin-top:16px}.where p{margin:0 0 4px;color:var(--mute);font-size:15px}.where b{display:block;font-size:19px;text-align:right}
+.alerts{display:grid;gap:10px;margin-bottom:28px}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:var(--tile);box-shadow:var(--sh);font-size:15px}
+.alert svg{width:24px;height:24px;flex:none;margin-top:1px}
+.alert b{display:block;font-size:16px;font-weight:600}
+.alert span{color:var(--mute)}
+.alert.warn{background:color-mix(in srgb,#ff9f0a 16%,var(--tile))}.alert.warn svg{color:#c93400}
+.alert.good{background:color-mix(in srgb,var(--blue) 12%,var(--tile))}.alert.good svg{color:var(--blue)}
+.alert.calm svg{color:#34c759}
+.road{margin-top:16px}.road p{margin:0}
+.roadwx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.roadwx>div{background:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px}
+.roadwx b{display:block;font-size:15px}.roadwx .sn{color:var(--blue);font-weight:600}
+.roadwx .warn{grid-column:1/-1;background:color-mix(in srgb,#ff9f0a 16%,transparent);font-weight:500}
 .share{margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:99px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:500}
 .pill.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
@@ -366,10 +379,18 @@ footer p{margin:0 0 8px}
     <h3>לפני שיוצאים לכביש</h3>
     <div class="step"><time>!</time><div><b>צמיגי חורף וויניטה</b><span>בבולגריה חובה צמיגי חורף בחורף, ובכבישים המהירים צריך ויניטה אלקטרונית. לוודא בהשכרה ששניהם כלולים, ולשאול על שרשראות שלג לדרך להר.</span></div></div>
   </div>
+  <div class="tile tc road" id="road">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L4 21M16 3l4 18M12 5v2M12 11v2M12 17v2"/></svg>הדרך לבנסקו</h3>
+    <p class="small">הקטע המושלג בדרך הוא מעבר פרדל, בגובה 1,140 מ' בין סימיטלי לרזלוג.</p>
+    <div id="roadwx" class="roadwx">טוען תחזית למעבר…</div>
+    <div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&origin=Sofia+Airport&destination=Mountain+Hawk+Park+Bansko&travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>פקקים בדרך עכשיו</a><a class="act" href="https://www.api.bg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>מצב הכבישים הרשמי</a><a class="act" href="https://www.bgtoll.bg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>קניית ויניטה</a></div>
+    <p class="small" style="margin-top:8px">מצב הכבישים: סוכנות תשתיות הכבישים של בולגריה (בבולגרית). הוויניטה: האתר הרשמי של מערכת האגרה.</p>
+  </div>
 </div></section>
 
 <div class="wrap subnav pane" data-tab="mountain"><a href="#live">מצלמות</a><a href="#lifts">מעליות</a><a href="#weather">מזג אוויר</a></div>
 <section id="live" class="pane" data-tab="mountain"><div class="wrap">
+  <div class="alerts" id="alerts"></div>
   <div class="eyebrow">שידור חי</div>
   <h2>ההר, עכשיו.</h2>
   <p class="lead">7 המצלמות הרשמיות של אתר הסקי, מהעיר ועד פסגת טודורקה. התמונה מתחדשת כל דקה, בדיוק כמו באתר של בנסקו.</p>
@@ -636,7 +657,7 @@ const SPOTS = {
 };
 const api = s => `https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&elevation=${s.el}`+
   '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,is_day,snow_depth'+
-  '&hourly=temperature_2m,weather_code,is_day,snow_depth,freezing_level_height'+
+  '&hourly=temperature_2m,weather_code,is_day,snow_depth,freezing_level_height,wind_gusts_10m,snowfall,apparent_temperature'+
   '&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,sunrise,sunset'+
   '&timezone=Europe%2FSofia&forecast_days=16&past_days=7';
 const r0 = n => Math.round(n);
@@ -701,8 +722,46 @@ const renderTripFc = () => {
   $('tripfcd').innerHTML = have.map(d => {const i = D.time.indexOf(d), sn = D.snowfall_sum[i]||0;
     return `<div><b>${dname(d)} ${+d.slice(8)}.1</b>${ico(WMO(D.weather_code[i])[1])}<div>${deg(D.temperature_2m_min[i])} / ${deg(D.temperature_2m_max[i])}</div><div class="sn">${sn>=.5?`${r0(sn)} ס"מ שלג`:'&nbsp;'}</div></div>`}).join('');
 };
+/* mountain alerts, worked out from the forecast */
+const AI = {
+  wind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg>',
+  snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/></svg>',
+  cold:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.5L16 9.5"/></svg>'
+};
+const renderAlerts = () => {
+  const mid = W.mid, top = W.top; if (!mid || !top) return;
+  const out = [], h0 = hourIdx(mid), H = mid.hourly;
+  // lift hours over the next 24 hours, 08:00 to 17:00
+  const liftHours = [...Array(24).keys()].map(k => h0 + k).filter(i => i < H.time.length && +H.time[i].slice(11,13) >= 8 && +H.time[i].slice(11,13) <= 17);
+  const gust = Math.max(0, ...liftHours.map(i => H.wind_gusts_10m[i] || 0));
+  if (gust >= 60) {const i = liftHours.find(i => H.wind_gusts_10m[i] === gust);
+    out.push(['warn', AI.wind, `רוח חזקה ${dname(H.time[i].slice(0,10))} ב-${H.time[i].slice(11,16)}`, `משבים עד ${r0(gust)} קמ"ש באמצע ההר. ברוח כזאת הגונדולה עלולה לעצור, כדאי לעלות מוקדם.`])}
+  const T = top.hourly, t0 = hourIdx(top);
+  const fresh = T.snowfall.slice(t0, t0 + 24).reduce((a,b) => a + (b||0), 0);
+  if (fresh >= 15) out.push(['good', AI.snow, `שלג כבד: ${r0(fresh)} ס"מ ב-24 השעות הקרובות`, 'יום אבקה. המסלולים ייפתחו אחרי ניקוי, אז כדאי לבדוק מה פתוח לפני שעולים.']);
+  const feel = Math.min(...T.apparent_temperature.slice(t0, t0 + 24).filter(v => v != null));
+  if (feel <= -20) out.push(['warn', AI.cold, `קור קיצוני בפסגה: מרגיש כמו ${r0(feel)}°`, 'באף על הפנים, כפפות חמות ולבדוק אחד את השני לסימני כוויות קור.']);
+  if (!out.length) out.push(['calm', AI.ok, 'אין התרעות להר ב-24 השעות הקרובות', 'אין רוח חזקה, שלג כבד או קור קיצוני בתחזית.']);
+  $('alerts').innerHTML = out.map(([c,i,b,t]) => `<div class="alert ${c}" role="${c==='warn'?'alert':'status'}">${i}<div><b>${b}</b><span>${t}</span></div></div>`).join('');
+};
+
+/* road to Bansko: the forecast for the Predel pass on the drive days, or now */
+const PASS = {lat:41.8814, lon:23.3486, el:1140};
+const loadRoad = async () => {
+  try {
+    const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${PASS.lat}&longitude=${PASS.lon}&elevation=${PASS.el}&current=temperature_2m,weather_code,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=Europe%2FSofia&forecast_days=16`)).json();
+    const D = j.daily, cell = (title, i) => `<div><b>${title}</b>${WMO(D.weather_code[i])[0]} · ${deg(D.temperature_2m_min[i])} עד ${deg(D.temperature_2m_max[i])}${D.snowfall_sum[i] >= .5 ? `<div class="sn">${r0(D.snowfall_sum[i])} ס"מ שלג</div>` : ''}</div>`;
+    const days = [['הלוך · ד׳ 6.1','2027-01-06'],['חזור · ב׳ 11.1','2027-01-11']].filter(([,d]) => D.time.includes(d));
+    let html = `<div><b>במעבר עכשיו</b>${WMO(j.current.weather_code)[0]} · ${deg(j.current.temperature_2m)}${j.current.snow_depth > .02 ? `<div class="sn">שלג על הקרקע: ${r0(j.current.snow_depth*100)} ס"מ</div>` : ''}</div>`;
+    html += days.length ? days.map(([t,d]) => cell(t, D.time.indexOf(d))).join('') : '<div><b>ימי הנסיעה</b>התחזית תופיע מ-22 בדצמבר</div>';
+    if (days.some(([,d]) => D.snowfall_sum[D.time.indexOf(d)] >= 2)) html += '<div class="warn">צפוי שלג במעבר ביום הנסיעה: לוודא שרשראות ברכבים, לצאת מוקדם ולנסוע לאט.</div>';
+    $('roadwx').innerHTML = html;
+  } catch (e) {$('roadwx').textContent = 'לא הצלחנו להביא את התחזית למעבר כרגע.'}
+};
+
 const _loadWx = loadWx;
-const loadAll = async () => {await _loadWx(); renderTripFc()};
+const loadAll = async () => {await _loadWx(); renderTripFc(); renderAlerts(); loadRoad()};
 loadAll(); setInterval(loadAll, 10*60*1000);
 
 /* lifts and slopes: status.json is written by the site's build every 30 minutes */
