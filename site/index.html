@@ -80,6 +80,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tf.compact{padding:14px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.tf.compact h3{font-size:16px}.tf.compact p{margin:0}
 .official{margin-top:28px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.official b{font-size:40px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}.official b small{font-size:20px;color:var(--mute);font-weight:600}.official span{color:var(--mute);font-size:15px}.official span strong{display:block;color:var(--ink);font-size:17px}
 .lvl .alt em{font-style:normal;font-weight:500;opacity:.8}
+.pane{display:none}
+body[data-cur=trip] .pane[data-tab=trip],body[data-cur=mountain] .pane[data-tab=mountain],body[data-cur=prep] .pane[data-tab=prep],body[data-cur=sos] .pane[data-tab=sos]{display:block}
+body[data-cur=mountain] .subnav[data-tab=mountain],body[data-cur=prep] .subnav[data-tab=prep]{display:flex}
+.subnav{gap:8px;overflow-x:auto;scrollbar-width:none;padding-top:20px;padding-bottom:4px}.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:99px;background:var(--tile);box-shadow:var(--sh);color:var(--ink);font-size:15px;font-weight:500}
+.subnav+section{padding-top:32px}
+.tabbar{position:fixed;z-index:70;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + var(--sb));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;color:var(--mute);font-size:11px;font-weight:600;border-radius:12px}
+.tabbar svg{width:25px;height:25px}
+.tabbar a[aria-current=page]{color:var(--blue)}
+.tabbar a.red[aria-current=page]{color:#ff3b30}
+@media(min-width:821px){.tabbar{inset:auto auto calc(18px + var(--sb)) 50%;transform:translateX(-50%);width:440px;border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.12)}.tabbar a{flex-direction:row;gap:8px;font-size:14px;min-height:44px}.tabbar svg{width:20px;height:20px}}
+body{padding-bottom:calc(70px + var(--sb))}
+.where{margin-top:16px}.where p{margin:0 0 4px;color:var(--mute);font-size:15px}.where b{display:block;font-size:19px;text-align:right}
 .share{margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:99px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:500}
 .pill.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
@@ -276,23 +290,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pistes{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0 0 18px;font-size:15px}
 .pistes i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
 
-/* floating menu */
-.fab{position:fixed;z-index:70;bottom:calc(16px + var(--sb));inset-inline-end:16px;width:52px;height:52px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,113,227,.35),0 2px 6px rgba(0,0,0,.15);transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s}
-.fab.away{transform:translateY(90px);opacity:0;pointer-events:none}
-.fab:active{transform:scale(.94)}
-.fab svg{width:24px;height:24px}
-.scrim{position:fixed;inset:0;z-index:68;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;z-index:69;bottom:calc(80px + var(--sb));inset-inline-end:16px;width:min(300px,calc(100vw - 40px));max-height:calc(100svh - 130px);overflow:auto;background:color-mix(in srgb,var(--tile) 88%,transparent);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:8px;transform-origin:bottom left;transform:scale(.85) translateY(10px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s}
-.sheet.on{transform:none;opacity:1;pointer-events:auto}
-.sheet{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.sheet a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px 6px;border-radius:14px;color:var(--ink);font-size:14px;font-weight:500;min-height:68px;line-height:1.2}
-.sheet a:hover,.sheet a:focus-visible{background:var(--line)}
-.sheet a svg{width:22px;height:22px;flex:none;color:var(--blue)}
 
 footer{margin-top:80px;padding:28px 0 calc(40px + var(--sb));border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 footer p{margin:0 0 8px}
-.toast{position:fixed;bottom:calc(24px + var(--sb));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:15px;font-weight:500;transition:.3s;z-index:60;pointer-events:none}
+.toast{position:fixed;bottom:calc(84px + var(--sb));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:15px;font-weight:500;transition:.3s;z-index:60;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:820px){.trip{grid-template-columns:1fr}.lists{grid-template-columns:1fr}.sos{grid-template-columns:repeat(2,minmax(0,1fr))}.tfd{grid-template-columns:repeat(3,minmax(0,1fr))}.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}.thumbs::-webkit-scrollbar{display:none}.thumb{flex:0 0 132px;scroll-snap-align:start}.lessons{grid-template-columns:1fr}.sos b{font-size:26px}.diag{gap:8px}.diag .tile{padding:12px 6px;border-radius:18px}.diag svg{height:80px}.diag b{font-size:14px}.diag span{font-size:12px;display:block;line-height:1.3}.wgrid{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.snow{grid-template-columns:1fr}.lvl .cm{font-size:44px}}
@@ -302,14 +303,14 @@ footer p{margin:0 0 8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body data-cur="trip">
 
 <div class="nav"><div class="wrap">
   <b>בנסקו 2027</b>
   <span class="mini" id="mini"></span>
 </div></div>
 
-<header class="wrap hero" id="top">
+<header class="wrap hero pane" data-tab="trip" id="top">
   <div class="eyebrow">6 בינואר 2027 · בנסקו, בולגריה</div>
   <h1 id="title">החופשה מתחילה בעוד <span id="dword">--</span> ימים.</h1>
   <p class="lead">סקי עם החבר'ה בהרי הפירין. כל מה שצריך לדעת עד שעולים לגונדולה, במקום אחד.</p>
@@ -325,7 +326,7 @@ footer p{margin:0 0 8px}
 </header>
 
 <main>
-<section id="trip"><div class="wrap">
+<section id="trip" class="pane" data-tab="trip"><div class="wrap">
   <div class="eyebrow">הטיול שלנו</div>
   <h2><bdi dir="ltr">6–11</bdi> בינואר.<br>9 חברים, וילה אחת.</h2>
   <div class="trip">
@@ -365,7 +366,8 @@ footer p{margin:0 0 8px}
   </div>
 </div></section>
 
-<section id="live"><div class="wrap">
+<div class="wrap subnav pane" data-tab="mountain"><a href="#live">מצלמות</a><a href="#lifts">מעליות</a><a href="#weather">מזג אוויר</a><a href="#snow">שלג</a><a href="#photos">תמונות</a></div>
+<section id="live" class="pane" data-tab="mountain"><div class="wrap">
   <div class="eyebrow">שידור חי</div>
   <h2>ההר, עכשיו.</h2>
   <p class="lead">7 המצלמות הרשמיות של אתר הסקי, מהעיר ועד פסגת טודורקה. התמונה מתחדשת כל דקה, בדיוק כמו באתר של בנסקו.</p>
@@ -378,7 +380,7 @@ footer p{margin:0 0 8px}
   <p class="small camnote">מקור: המצלמות הרשמיות של <a href="https://www.banskoski.com/en/webcam/bansko" target="_blank" rel="noopener">banskoski.com</a>. הטמפרטורה והרוח בתחתית כל תמונה נמדדות במקום.</p>
 </div></section>
 
-<section id="lifts"><div class="wrap">
+<section id="lifts" class="pane" data-tab="mountain"><div class="wrap">
   <div class="eyebrow">מעליות ומסלולים</div>
   <h2>מה פתוח היום.</h2>
   <p class="lead">המצב הרשמי מהאתר של בנסקו, מתעדכן כל חצי שעה.</p>
@@ -389,7 +391,7 @@ footer p{margin:0 0 8px}
   <div class="tile pmap" id="pmap"><button type="button" id="pmapbtn" aria-label="הגדלת מפת המסלולים"><img id="pmapimg" src="https://www.banskoski.com/uploads/skimap-image.jpg" alt="מפת המסלולים הרשמית של בנסקו" loading="lazy"></button><p id="lifthours">מפת המסלולים הרשמית. לחיצה מגדילה.</p></div>
 </div></section>
 
-<section id="weather"><div class="wrap">
+<section id="weather" class="pane" data-tab="mountain"><div class="wrap">
   <div class="eyebrow">מזג אוויר</div>
   <h2>תנאים ותחזית בזמן אמת.</h2>
   <div class="tile tf compact" id="tripfc"><h3>מה צפוי כשנגיע</h3><p class="small" id="tripfcnote">טוען…</p><div class="tfd" id="tripfcd"></div></div>
@@ -405,7 +407,7 @@ footer p{margin:0 0 8px}
   <p class="small" id="upd" style="margin-top:10px"></p>
 </div></section>
 
-<section id="snow"><div class="wrap">
+<section id="snow" class="pane" data-tab="mountain"><div class="wrap">
   <div class="eyebrow">שלג</div>
   <h2>כמה שלג יש על המסלולים.</h2>
   <p class="lead">קודם המדידה הרשמית של אתר הסקי. מתחתיה הערכה של מודל מזג האוויר לשלושה גבהים, שיכולה להיות שונה ממנה.</p>
@@ -419,7 +421,14 @@ footer p{margin:0 0 8px}
   </div>
 </div></section>
 
-<section id="learn"><div class="wrap">
+<section id="photos" class="pane" data-tab="mountain"><div class="wrap">
+  <div class="eyebrow">גלריה</div>
+  <h2>ככה זה נראה.</h2>
+  <div class="gal" id="gal" tabindex="0" aria-label="גלריית תמונות"></div>
+  <div class="gnav"><button type="button" id="gp" aria-label="הקודמת">→</button><button type="button" id="gn" aria-label="הבאה">←</button></div>
+</div></section>
+<div class="wrap subnav pane" data-tab="prep"><a href="#learn">לומדים לגלוש</a><a href="#tips">טיפים</a><a href="#kit">ציוד</a><a href="#crew">מי נוסע</a></div>
+<section id="learn" class="pane" data-tab="prep"><div class="wrap">
   <div class="eyebrow">בית ספר</div>
   <h2>לומדים לגלוש.</h2>
   <p class="lead">הצעדים הראשונים, לפי הסדר. לא מחליף מדריך: ביום הראשון כדאי לקחת שיעור באחד מבתי הספר לסקי בבנסקו.</p>
@@ -442,20 +451,14 @@ footer p{margin:0 0 8px}
   </div>
 </div></section>
 
-<section id="photos"><div class="wrap">
-  <div class="eyebrow">גלריה</div>
-  <h2>ככה זה נראה.</h2>
-  <div class="gal" id="gal" tabindex="0" aria-label="גלריית תמונות"></div>
-  <div class="gnav"><button type="button" id="gp" aria-label="הקודמת">→</button><button type="button" id="gn" aria-label="הבאה">←</button></div>
-</div></section>
 
-<section id="tips"><div class="wrap">
+<section id="tips" class="pane" data-tab="prep"><div class="wrap">
   <div class="eyebrow">טיפים</div>
   <h2>מה כדאי לדעת.</h2>
   <div class="tips" id="tipgrid"></div>
 </div></section>
 
-<section id="kit"><div class="wrap">
+<section id="kit" class="pane" data-tab="prep"><div class="wrap">
   <div class="kithead"><div><div class="eyebrow">רשימת ציוד</div><h2>מה בתיק.</h2></div><div class="small" id="kitcount"></div></div>
   <div class="tile list clip" id="kitlist"></div>
   <button type="button" class="more-btn" data-clip="kitlist">כל 22 הפריטים</button>
@@ -467,7 +470,7 @@ footer p{margin:0 0 8px}
   </div>
   <p class="small" style="margin-top:10px">רשימת הציוד ושמות הנוסעים נשמרים רק בטלפון שלך. החברים לא רואים אותם.</p>
 </div></section>
-<section id="sos"><div class="wrap">
+<section id="sos" class="pane" data-tab="sos"><div class="wrap">
   <div class="eyebrow">חירום</div>
   <h2>מספרים שחייבים.</h2>
   <p class="lead">האתר נשמר בטלפון אחרי הכניסה הראשונה, כך שהדף הזה נפתח גם בלי קליטה על ההר.</p>
@@ -477,6 +480,7 @@ footer p{margin:0 0 8px}
     <a class="tile wide" href="tel:+359887704592"><b>+359 88 770 4592</b><span>המארח בווילה</span></a>
     <a class="tile wide" href="tel:+97239771111"><b>+972 3 977 1111</b><span>אל על</span></a>
   </div>
+  <div class="tile tc where"><h3>איפה אנחנו גרים</h3><p>להגיד לנהג מונית או לאמבולנס:</p><b dir="ltr">Mountain Hawk Park, 130 Betolovoto, Bansko</b><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לווילה</a></div></div>
 </div></section>
 </main>
 
@@ -485,11 +489,9 @@ footer p{margin:0 0 8px}
   <p>עומק השלג לפי גובה הוא הערכת מודל. המדידה הרשמית היא של אתר הסקי.</p>
   <p><a href="./game/">משחק המרוצים</a></p>
 </div></footer>
+<nav class="tabbar" aria-label="חלקי האתר"><a href="#trip-tab" data-t="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg><span>הטיול</span></a><a href="#mountain" data-t="mountain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-13 4 7 2-3 7 9z"/><path d="M7.5 10l1.5 1.5 1.5-1.5"/></svg><span>ההר</span></a><a href="#prep" data-t="prep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>הכנות</span></a><a href="#sos" data-t="sos" class="red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>חירום</span></a></nav>
 <div class="toast" id="toast"></div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="מצלמה בגדול"><button type="button" id="lbclose" aria-label="סגירה">✕</button><div><img id="lbimg" alt=""><p id="lbcap"></p></div></div>
-<div class="scrim" id="scrim"></div>
-<nav class="sheet" id="sheet" aria-label="תפריט"><a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>הספירה לאחור</a><a href="#trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg>הטיול שלנו</a><a href="#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/></svg>מצלמות לייב</a><a href="#lifts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l20-3M8 4v6M16 3v6"/><rect x="5" y="10" width="6" height="7" rx="1.5"/><rect x="13" y="9" width="6" height="7" rx="1.5"/></svg>מעליות ומסלולים</a><a href="#weather"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg>מזג אוויר</a><a href="#snow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11"/></svg>שלג</a><a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l7-12 4 6 2-3 5 9z"/><circle cx="17" cy="5" r="2"/></svg>לומדים לגלוש</a><a href="#photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>תמונות</a><a href="#tips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>טיפים</a><a href="#kit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>רשימת ציוד</a><a href="#crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>מי נוסע</a><a href="#sos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>חירום</a></nav>
-<button class="fab" id="fab" type="button" aria-label="תפריט" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path id="fabpath" d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
 <script>
 {
@@ -515,7 +517,6 @@ const tripMode = () => {
   document.querySelector('.hero .lead').textContent = done ? 'היה מטורף. התמונות, המצלמות והתחזית נשארים כאן.' : 'מה פתוח, מה המצב בהר ומה התחזית, ישר כשנכנסים.';
   $('mini').textContent = done ? 'בנסקו 2027' : `יום ${day} מתוך 6`;
   document.querySelector('.hero .share').innerHTML = '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#live">מצלמות לייב</a>';
-  if (!done) {const m = document.querySelector('main'), trip = $('trip'); ['live','lifts','weather'].forEach(id => m.insertBefore($(id), trip))}
   return true;
 };
 const tick = () => {
@@ -635,16 +636,7 @@ document.querySelector('.learnseg').addEventListener('click', e => {const b = e.
 renderLearn();
 
 /* floating menu */
-const fab = $('fab'), sheet = $('sheet'), scrim = $('scrim');
-const setMenu = open => {
-  sheet.classList.toggle('on', open); scrim.classList.toggle('on', open); fab.setAttribute('aria-expanded', open);
-  $('fabpath').setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
-  if (open) sheet.querySelector('a').focus();
-};
-fab.addEventListener('click', () => setMenu(!sheet.classList.contains('on')));
-scrim.addEventListener('click', () => setMenu(false));
-sheet.addEventListener('click', e => {if (e.target.closest('a')) setMenu(false)});
-document.addEventListener('keydown', e => {if (e.key==='Escape') {if ($('lightbox').classList.contains('on')) closeLB(); else if (sheet.classList.contains('on')) {setMenu(false); fab.focus()}}});
+document.addEventListener('keydown', e => {if (e.key==='Escape' && $('lightbox').classList.contains('on')) closeLB()});
 
 /* weather */
 const WMO = (c,day=1) => c===0?[day?'בהיר':'לילה בהיר',day?'sun':'moon']:c<=2?['מעונן חלקית','part']:c===3?['מעונן','cloud']:c<=48?['ערפל','fog']:c<=57?['טפטוף','rain']:c<=67?['גשם','rain']:c<=77?['שלג','snow']:c<=82?['ממטרים','rain']:c<=86?['ממטרי שלג','snow']:['סופת רעמים','storm'];
@@ -776,9 +768,29 @@ document.querySelectorAll('.more-btn').forEach(b => {
   b.addEventListener('click', () => {const el = $(b.dataset.clip), all = el.classList.toggle('all'); b.textContent = all ? 'פחות' : label; if (!all) el.scrollIntoView({block:'start'})});
 });
 
-/* the menu button steps aside while scrolling down, so it does not cover content */
-{let lastY = scrollY;
-addEventListener('scroll', () => {const y = scrollY; if (Math.abs(y-lastY) < 8) return; fab.classList.toggle('away', y > lastY && y > 300 && !sheet.classList.contains('on')); lastY = y}, {passive:true});}
+
+/* tabs: the page is four short pages; any #link opens the tab that holds it */
+const TAB_HOME = {'trip-tab':'trip', mountain:'mountain', prep:'prep'};
+const tabLinks = document.querySelectorAll('.tabbar a');
+const go = (hash, smooth) => {
+  const id = (hash || '').replace('#','');
+  let tab = TAB_HOME[id], el = null;
+  if (!tab && id) {el = $(id); tab = el && el.closest('.pane') ? el.closest('.pane').dataset.tab : null}
+  if (!tab) tab = document.body.classList.contains('ontrip') && clock() < HOME ? 'mountain' : 'trip';
+  const changed = document.body.dataset.cur !== tab;
+  document.body.dataset.cur = tab;
+  tabLinks.forEach(a => a.dataset.t === tab ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  if (el && !(id === tab)) requestAnimationFrame(() => el.scrollIntoView({behavior: smooth && !changed ? 'smooth' : 'auto', block:'start'}));
+  else scrollTo(0, 0);
+};
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  e.preventDefault(); const h = a.getAttribute('href');
+  if (h === location.hash && TAB_HOME[h.slice(1)] === undefined && !a.closest('.tabbar')) {go(h, true); return}
+  history.pushState(null, '', h); go(h, true);
+});
+addEventListener('popstate', () => go(location.hash));
+go(location.hash);
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
