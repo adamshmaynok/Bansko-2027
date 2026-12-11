@@ -237,7 +237,7 @@ footer p{margin:0 0 8px}
     <div class="tile"><b id="s">--</b><span>שניות</span></div>
   </div>
   <div class="prog"><span>היום</span><div class="track"><i id="bar"></i></div><span>6.1</span></div>
-  <div class="share"><a class="pill" href="#live">לצפייה בהר עכשיו</a><button class="pill ghost" id="share" type="button">העתקת קישור</button></div>
+  <div class="share"><a class="pill" href="#live">לצפייה בהר עכשיו</a></div>
   <div class="heroimg" id="heroimg"><div class="cap" id="herocap"></div></div>
 </header>
 
@@ -385,7 +385,6 @@ const gstep = dir => {const g=$('gal');g.scrollBy({left:dir*g.clientWidth*.85,be
 $('gp').onclick = () => gstep(1); $('gn').onclick = () => gstep(-1);
 $('gal').addEventListener('keydown', e => {if(e.key==='ArrowLeft')gstep(-1);if(e.key==='ArrowRight')gstep(1)});
 
-$('share').onclick = async () => {const u = location.href.split('#')[0]; try{await navigator.clipboard.writeText(u); toast('הקישור הועתק')}catch(e){toast(u)}};
 
 /* live cams: the resort's own snapshots, refreshed every 60 seconds like on banskoski.com */
 const CAMS = [
