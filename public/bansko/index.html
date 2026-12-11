@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08182b">
+<title>בנסקו 2027 · ספירה לאחור</title>
+<meta name="description" content="ספירה לאחור לחופשת הסקי בבנסקו, 6.1.2027: מזג אוויר חי, עומק שלג, מצלמות מהמסלולים, סרטונים וטיפים.">
+<meta property="og:title" content="בנסקו 2027 · ספירה לאחור">
+<meta property="og:description" content="יוצאים לגלוש בבנסקו ב-6.1.2027. כמה זמן נשאר?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a ski-trip poster, loud at the top and practical underneath.
+   IDEA: a lift ticket / slope board that counts down to the first run.
+   PICTURE: Pirin peaks at night with falling snow over real Bansko photos.
+   COLOUR and TYPE: deep alpine night, glacier white, ski-patrol red. Secular One + Rubik.
+   LAYOUT: full-screen hero with the timer, then bands for weather, snow, cams, video, photos, tips, kit. */
+:root{--bg:#08182b;--bg2:#0e2540;--card:#12304f;--line:#24496f;--ink:#f3f8ff;--mute:#a9c1da;--ice:#cfe9ff;--red:#ff3b30;--ok:#5ee0a0;
+--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,7vw,46px);margin-bottom:6px}
+a{color:var(--ice)}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.small{font-size:13px;color:var(--mute)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px;border-radius:8px}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:calc(70px + var(--safe-t)) 16px calc(60px + var(--safe-b));isolation:isolate}
+.slides{position:absolute;inset:0;z-index:-3}
+.slides div{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);transition:opacity 1.6s ease}
+.slides div.on{opacity:1;animation:kb 12s linear forwards}
+@keyframes kb{to{transform:scale(1.22) translate(-2%,-2%)}}
+.shade{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 30%,rgba(8,24,43,.25),rgba(8,24,43,.75) 70%),linear-gradient(180deg,rgba(8,24,43,.55),rgba(8,24,43,.2) 40%,var(--bg) 98%)}
+.peaks{position:absolute;inset:auto 0 0 0;z-index:-1;width:100%;height:38vh;min-height:220px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:rgba(255,59,48,.92);color:#fff;padding:6px 14px;border-radius:99px;font-weight:700;font-size:14px}
+.hero h1{font-size:clamp(64px,19vw,170px);letter-spacing:-.01em;margin:14px 0 2px;text-shadow:0 6px 40px rgba(0,0,0,.5)}
+.hero h1 span{display:block;font-size:.34em;color:var(--ice);letter-spacing:.02em}
+.ticket{margin:22px auto 0;max-width:760px;background:rgba(10,30,52,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(207,233,255,.25);border-radius:22px;padding:18px 14px 16px;position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+.ticket::before{right:-11px}.ticket::after{left:-11px}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;direction:rtl}
+.cd div{background:linear-gradient(180deg,#173a60,#0d2642);border-radius:14px;padding:10px 2px 8px;border:1px solid #2a5682}
+.cd b{display:block;font:400 clamp(34px,11vw,78px)/1 "Secular One",sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+.cd small{color:var(--mute);font-size:13px}
+.cd .tick{animation:pop .35s ease}
+@keyframes pop{0%{transform:translateY(-6px);opacity:.4}100%{transform:none;opacity:1}}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;color:var(--mute);font-size:14px}
+.meta strong{color:var(--ink)}
+.bar{height:8px;background:#0a1f36;border-radius:9px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),#fff);border-radius:9px;width:0;transition:width 1s}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.btn{min-height:46px;padding:10px 18px;border-radius:99px;border:1px solid rgba(207,233,255,.4);background:rgba(255,255,255,.08);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.scrollhint{position:absolute;bottom:calc(18px + var(--safe-b));left:50%;transform:translateX(-50%);color:var(--mute);font-size:13px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+.done h1{color:#fff}
+
+/* nav */
+nav{position:sticky;top:0;z-index:40;background:rgba(8,24,43,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:var(--safe-t)}
+nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,12px);scrollbar-width:none}
+nav .scroll::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-size:14px;white-space:nowrap}
+nav .mini{flex:none;margin-inline-start:auto;color:var(--ice);font-variant-numeric:tabular-nums;font-size:14px;padding:8px 4px;white-space:nowrap;direction:ltr}
+
+/* cards and grids */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h3{font-size:22px;margin-bottom:6px}
+
+/* weather */
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.wx{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.wx svg{width:76px;height:76px;grid-row:span 3}
+.wx .t{font:400 54px/1 "Secular One",sans-serif;direction:ltr;text-align:start}
+.wx .d{color:var(--mute);font-size:14px}
+.wx .k{display:flex;flex-wrap:wrap;gap:4px 14px;grid-column:1/-1;margin-top:10px;font-size:14px;color:var(--mute)}
+.wx .k b{color:var(--ink);font-weight:500;white-space:nowrap}
+.days{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin-top:14px}
+.day{flex:0 0 108px;scroll-snap-align:start;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+.day svg{width:40px;height:40px;display:block;margin:4px auto}
+.day .hl{direction:ltr;white-space:nowrap}
+.day .sn{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:99px;background:rgba(207,233,255,.14);color:var(--ice);font-size:13px;white-space:nowrap}
+.day .sn.big{background:var(--ice);color:var(--bg);font-weight:700}
+.err{border:1px dashed var(--line);border-radius:16px;padding:16px;color:var(--mute)}
+
+/* snow */
+.snowband{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+.snowwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.fig{position:relative;min-height:340px;background:linear-gradient(180deg,#0b2038,#14365a);border-radius:22px;border:1px solid var(--line);overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+.stats{display:grid;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.stat b{font:400 30px/1 "Secular One",sans-serif;white-space:nowrap}
+.stat span{color:var(--mute);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:22px}
+.fact{border-top:2px solid var(--ice);padding-top:8px}
+.fact b{display:block;font:400 clamp(24px,6.6vw,34px)/1.1 "Secular One",sans-serif;white-space:nowrap}
+.fact span{color:var(--mute);font-size:14px}
+
+/* cams */
+.cam{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);position:relative;overflow:hidden}
+.cam .live{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.cam .live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.cam .alt{font:400 26px/1 "Secular One",sans-serif;color:var(--ice)}
+.cam .go{margin-top:auto;color:var(--ice);font-size:14px}
+.cam:hover{border-color:var(--ice)}
+
+/* video */
+.vids{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.vid{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;display:flex;align-items:flex-end;text-decoration:none;color:#fff;background:#12304f center/cover;border:1px solid var(--line)}
+.vid::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.75))}
+.vid .play{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:rgba(255,59,48,.92);display:grid;place-items:center;transition:transform .2s}
+.vid:hover .play{transform:scale(1.1)}
+.vid .play::after{content:"";border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff;margin-left:4px}
+.vid p{position:relative;margin:0;padding:14px 16px;font-weight:500}
+
+/* gallery */
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(86vw,560px);margin:0;scroll-snap-align:center;border-radius:20px;overflow:hidden;position:relative;background:var(--card);aspect-ratio:3/2}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figcaption{position:absolute;inset:auto 0 0 0;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:14px}
+.galnav{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.galnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
+
+/* tips */
+.tip h3{display:flex;gap:10px;align-items:center}
+.tip h3 svg{width:28px;height:28px;flex:none;color:var(--red)}
+.tip p{margin:0;color:var(--mute)}
+
+/* kit */
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.kit label{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;cursor:pointer}
+.kit input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.kit label:has(input:checked){opacity:.55;text-decoration:line-through}
+.kithead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.prog{flex:1 1 200px;max-width:360px}
+
+/* crew */
+.crew{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.crew span{background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:6px 8px 6px 14px;display:inline-flex;gap:8px;align-items:center}
+.crew span button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);color:var(--mute)}
+form.add{display:flex;gap:8px;margin-top:10px}
+form.add input{flex:1;font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 14px}
+
+footer{padding:40px max(5vw,16px) calc(40px + var(--safe-b));border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.toast{position:fixed;bottom:calc(20px + var(--safe-b));left:50%;transform:translate(-50%,40px);opacity:0;background:var(--ice);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;transition:.3s;z-index:60}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){.snowwrap{grid-template-columns:1fr}.fig{min-height:300px}}
+@media(max-width:420px){.cd{gap:5px}.cd div{border-radius:12px}.ticket{padding:14px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="hero" id="top">
+  <div class="slides" id="slides" aria-hidden="true"></div>
+  <div class="shade"></div>
+  <svg class="peaks" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5480"/><stop offset="1" stop-color="#08182b"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15304f"/><stop offset="1" stop-color="#08182b"/></linearGradient></defs>
+    <path d="M0 210 L130 120 L210 170 L340 60 L420 130 L520 40 L610 150 L720 70 L820 140 L930 50 L1040 150 L1120 110 L1200 160 V300 H0Z" fill="url(#g1)" opacity=".7"/>
+    <path d="M340 60 L372 92 L355 90 L340 104 L322 88 L305 95Z M520 40 L556 78 L536 74 L520 92 L502 76 L486 82Z M930 50 L966 88 L946 84 L930 100 L912 84 L896 90Z" fill="#e9f5ff" opacity=".85"/>
+    <path d="M0 250 L160 190 L260 230 L400 160 L520 225 L650 175 L780 235 L900 185 L1030 240 L1200 200 V300 H0Z" fill="url(#g2)"/>
+  </svg>
+  <div>
+    <span class="kicker">✦ 6.1.2027 · בנסקו, בולגריה</span>
+    <h1 id="title"><span>יוצאים לגלוש ב</span>בנסקו</h1>
+    <div class="ticket" role="timer" aria-live="off">
+      <div class="cd" id="cd">
+        <div><b id="d">--</b><small>ימים</small></div>
+        <div><b id="h">--</b><small>שעות</small></div>
+        <div><b id="m">--</b><small>דקות</small></div>
+        <div><b id="s">--</b><small>שניות</small></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+      <div class="meta"><span>עוד <strong id="nights">--</strong> לילות שינה</span><span>יעד: <strong>6.1.2027, 00:00</strong> (שעון ישראל/בולגריה)</span></div>
+    </div>
+    <div class="cta">
+      <a class="btn red" href="#weather">מה המצב בהר עכשיו?</a>
+      <button class="btn" id="share" type="button">העתקת קישור לחבר'ה</button>
+    </div>
+  </div>
+  <div class="scrollhint">גוללים למטה ↓</div>
+</header>
+
+<nav aria-label="ניווט">
+  <div class="scroll">
+    <a href="#weather">מזג אוויר</a><a href="#snowdepth">שלג</a><a href="#cams">מצלמות</a><a href="#videos">סרטונים</a><a href="#photos">תמונות</a><a href="#tips">טיפים</a><a href="#kit">ציוד</a><a href="#crew">החבר'ה</a>
+    <span class="mini" id="mini">--</span>
+  </div>
+</nav>
+
+<main>
+<section class="band" id="weather">
+  <div class="wrap">
+    <h2>מזג אוויר בזמן אמת</h2>
+    <p class="sub">בעיר למטה ובפסגת טודורקה. מתעדכן כל 10 דקות. <span id="bgtime"></span></p>
+    <div class="now" id="now"><div class="err">טוען נתונים מההר…</div></div>
+    <h3 style="margin-top:28px;font-size:24px">תחזית ל-7 ימים בפסגה</h3>
+    <div class="days" id="days" aria-label="תחזית שבועית"></div>
+  </div>
+</section>
+
+<section class="band snowband" id="snowdepth">
+  <div class="wrap">
+    <h2>כמה שלג יש למעלה?</h2>
+    <p class="sub">עומק שלג משוער בשלושה גבהים של אתר הסקי, לפי מודל מזג האוויר. לדוח הרשמי של האתר: <a href="https://www.banskoski.com/" target="_blank" rel="noopener">banskoski.com</a></p>
+    <div class="snowwrap">
+      <div class="fig" id="snowfig" role="img" aria-label="חתך של ההר עם עומק השלג בכל גובה"><svg id="snowsvg"></svg></div>
+      <div class="stats" id="snowstats"><div class="err">טוען…</div></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>75 ק"מ</b><span>מסלולים מסומנים</span></div>
+      <div class="fact"><b>14</b><span>מעליות</span></div>
+      <div class="fact"><b><bdi dir="ltr">990–2,560</bdi> מ'</b><span>טווח גובה</span></div>
+      <div class="fact"><b>16 ק"מ</b><span>Ski Road עד העיר</span></div>
+      <div class="fact"><b>~25 דק'</b><span>בגונדולה למעלה</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="cams">
+  <div class="wrap">
+    <h2>מצלמות לייב מהמסלולים</h2>
+    <p class="sub">התמונות מתעדכנות כל כמה דקות. אתרי המצלמות לא מאפשרים להטמיע אותן כאן, אז כל כרטיס פותח את השידור באתר עצמו.</p>
+    <div class="grid" id="camgrid"></div>
+  </div>
+</section>
+
+<section class="band snowband" id="videos">
+  <div class="wrap">
+    <h2>סרטוני אווירה</h2>
+    <p class="sub">להיכנס לאווירה: רחפנים, האפטר-סקי, הרחוב הראשי והגונדולה. נפתח ביוטיוב.</p>
+    <div class="vids" id="vids"></div>
+  </div>
+</section>
+
+<section class="band" id="photos">
+  <div class="wrap">
+    <h2>תמונות מבנסקו</h2>
+    <p class="sub">ככה זה נראה מקרוב. מחליקים הצידה.</p>
+    <div class="gal" id="gal" tabindex="0" aria-label="גלריית תמונות"></div>
+    <div class="galnav"><button type="button" id="gprev" aria-label="הקודמת">→</button><button type="button" id="gnext" aria-label="הבאה">←</button></div>
+  </div>
+</section>
+
+<section class="band snowband" id="tips">
+  <div class="wrap">
+    <h2>טיפים לחבר'ה</h2>
+    <p class="sub">מה כדאי לדעת לפני שעולים על המטוס.</p>
+    <div class="grid" id="tipgrid"></div>
+  </div>
+</section>
+
+<section class="band" id="kit">
+  <div class="wrap">
+    <div class="kithead">
+      <div><h2>רשימת ציוד</h2><p class="sub" style="margin:0">מסמנים מה כבר בתיק. נשמר בטלפון שלך.</p></div>
+      <div class="prog"><div class="small" id="kitcount"></div><div class="bar"><i id="kitbar"></i></div></div>
+    </div>
+    <div class="kit" id="kitlist"></div>
+  </div>
+</section>
+
+<section class="band snowband" id="crew">
+  <div class="wrap">
+    <h2>מי בא?</h2>
+    <p class="sub">הוסיפו את השמות של כל מי שנוסע. הרשימה נשמרת בטלפון הזה בלבד.</p>
+    <form class="add" id="crewform"><input id="crewin" maxlength="30" placeholder="שם" aria-label="שם חבר לטיול"><button class="btn red" type="submit">הוספה</button></form>
+    <div class="crew" id="crewlist"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>מזג אוויר ועומק שלג: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (הערכת מודל, לא מדידה בשטח). תמונות: Wikimedia Commons, ברישיונות Creative Commons של הצלמים. נתוני האתר: skiresort.info.</p>
+  <p>נבנה באהבה לקראת בנסקו 2027 ❄</p>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const TARGET = new Date('2027-01-06T00:00:00+02:00').getTime();
+const START = new Date('2026-12-11T00:00:00+02:00').getTime();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast = t => {const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
+const FP = (f,w=1400) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=' + w;
+
+/* photos */
+const PHOTOS = [
+  ['Bansko_ski_2025_10.jpg','הגונדולה של בנסקו'],
+  ['Bansko_ski_resort_(23917454674).jpg','אתר הסקי מלמעלה'],
+  ['Bansko_ski_2025_1.jpg','מסלול גביע העולם בסנובורד'],
+  ['Ski_zone_Bansko_(24085443873).jpg','אזור הסקי'],
+  ['Bansko_ski_2025_28.jpg','יום גלישה בבנסקו'],
+  ['Bansko_in_the_winter_01.jpg','העיר העתיקה בחורף'],
+  ['Pirin_-_hiking_trail_from_Vihren.jpg','רכס הפירין מפסגת ויחרן']
+];
+const slides = $('slides');
+slides.innerHTML = PHOTOS.slice(0,5).map(p => `<div style="background-image:url('${FP(p[0],1800)}')"></div>`).join('');
+let si = 0; const sl = slides.children;
+const nextSlide = () => {[...sl].forEach((d,i)=>d.classList.toggle('on',i===si)); si=(si+1)%sl.length};
+nextSlide(); setInterval(nextSlide, 7000);
+$('gal').innerHTML = PHOTOS.map(p => `<figure><img loading="lazy" src="${FP(p[0],1200)}" alt="${esc(p[1])}" onerror="this.closest('figure').remove()"><figcaption>${esc(p[1])}</figcaption></figure>`).join('');
+const galStep = dir => {const g=$('gal');g.scrollBy({left:dir*g.clientWidth*.8,behavior:'smooth'})};
+$('gprev').onclick = () => galStep(1); $('gnext').onclick = () => galStep(-1);
+$('gal').addEventListener('keydown', e => {if(e.key==='ArrowLeft')galStep(-1);if(e.key==='ArrowRight')galStep(1)});
+
+/* countdown */
+const pad = n => String(n).padStart(2,'0');
+let last = {};
+const tick = () => {
+  const now = Date.now(); let ms = Math.max(0, TARGET - now);
+  const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60;
+  const vals = {d:String(d),h:pad(h),m:pad(m),s:pad(s)};
+  for (const k in vals) if (last[k] !== vals[k]) {const el=$(k);el.textContent=vals[k];el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick')}
+  last = vals;
+  $('nights').textContent = Math.ceil(ms/864e5);
+  $('mini').textContent = `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`;
+  $('barfill').style.width = Math.min(100, Math.max(2, (now-START)/(TARGET-START)*100)) + '%';
+  if (ms === 0) {
+    document.body.classList.add('done');
+    $('title').innerHTML = '<span>הגיע היום!</span>יאללה לגלוש';
+    $('nights').textContent = '0'; snowBoost = 4;
+    return;
+  }
+  setTimeout(tick, 1000 - (now % 1000));
+};
+
+/* snow canvas */
+const cv = $('snow'), cx = cv.getContext('2d'); let flakes = [], snowBoost = 1;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const size = () => {cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio};
+const mk = (top) => ({x:Math.random()*cv.width, y: top ? -10 : Math.random()*cv.height, r:(Math.random()*2.4+.6)*devicePixelRatio, v:Math.random()*.8+.4, w:Math.random()*Math.PI*2});
+size(); addEventListener('resize', size);
+const N = Math.min(140, Math.round(innerWidth/7));
+for (let i=0;i<N;i++) flakes.push(mk(false));
+const draw = () => {
+  cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle = 'rgba(255,255,255,.85)';
+  for (const f of flakes) {
+    f.y += f.v*devicePixelRatio*snowBoost; f.w += .01; f.x += Math.sin(f.w)*.5*devicePixelRatio;
+    if (f.y > cv.height) Object.assign(f, mk(true));
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,7); cx.fill();
+  }
+  if (snowBoost > 1) snowBoost = Math.max(1, snowBoost*.995);
+  requestAnimationFrame(draw);
+};
+if (!reduce) draw();
+document.querySelector('.hero').addEventListener('click', e => {if (!e.target.closest('a,button')) {snowBoost = 5; for(let i=0;i<40;i++) flakes.push(mk(true)); flakes = flakes.slice(-N-60)}});
+
+$('share').onclick = async () => {
+  try {await navigator.clipboard.writeText(location.href.split('#')[0]); toast('הקישור הועתק, שלחו בקבוצה!')}
+  catch(e){toast(location.href.split('#')[0])}
+};
+
+/* weather */
+const WMO = c => c===0?['שמיים בהירים','sun']:c<=2?['מעונן חלקית','part']:c===3?['מעונן','cloud']:c<=48?['ערפל','fog']:c<=57?['טפטוף','rain']:c<=67?['גשם','rain']:c<=77?['שלג','snow']:c<=82?['ממטרים','rain']:c<=86?['ממטרי שלג','snow']:['סופת רעמים','storm'];
+const ICON = {
+  sun:'<circle cx="32" cy="32" r="12" fill="#ffd166"/><g stroke="#ffd166" stroke-width="4" stroke-linecap="round"><path d="M32 6v7M32 51v7M6 32h7M51 32h7M13.6 13.6l5 5M45.4 45.4l5 5M13.6 50.4l5-5M45.4 18.6l5-5"/></g>',
+  part:'<circle cx="24" cy="24" r="10" fill="#ffd166"/><path d="M20 50h28a10 10 0 0 0 0-20 14 14 0 0 0-27 3 9 9 0 0 0-1 17z" fill="#e8f2fb"/>',
+  cloud:'<path d="M16 48h32a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-3 19z" fill="#c9d8e8"/>',
+  fog:'<path d="M16 34h32a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-3 19z" fill="#c9d8e8"/><g stroke="#a9c1da" stroke-width="4" stroke-linecap="round"><path d="M12 44h40M18 53h30"/></g>',
+  rain:'<path d="M16 38h32a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-3 19z" fill="#c9d8e8"/><g stroke="#6fb8ff" stroke-width="4" stroke-linecap="round"><path d="M22 45l-3 9M33 45l-3 9M44 45l-3 9"/></g>',
+  snow:'<path d="M16 36h32a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-3 19z" fill="#e8f2fb"/><g fill="#fff"><circle cx="21" cy="46" r="3.2"/><circle cx="33" cy="52" r="3.2"/><circle cx="45" cy="46" r="3.2"/><circle cx="27" cy="58" r="2.6"/><circle cx="40" cy="59" r="2.6"/></g>',
+  storm:'<path d="M16 36h32a11 11 0 0 0 0-22 15 15 0 0 0-29 3 10 10 0 0 0-3 19z" fill="#9fb2c6"/><path d="M34 38l-8 13h7l-4 11 12-16h-7l4-8z" fill="#ffd166"/>'
+};
+const ico = k => `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[k]}</svg>`;
+const SPOTS = [
+  {key:'town', name:'העיר בנסקו', lat:41.8384, lon:23.4886, el:936},
+  {key:'mid',  name:'שיליגרניקה (תחנת ביניים)', lat:41.8010, lon:23.4470, el:1740},
+  {key:'top',  name:'פסגת טודורקה', lat:41.7780, lon:23.4320, el:2500}
+];
+const api = s => `https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&elevation=${s.el}`+
+  '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,snowfall,snow_depth,relative_humidity_2m'+
+  '&hourly=snow_depth,freezing_level_height&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,sunrise,sunset'+
+  '&timezone=Europe%2FSofia&forecast_days=7&past_days=7';
+const dayName = iso => new Date(iso+'T12:00:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
+const r0 = n => Math.round(n);
+
+const nowCard = (s, j) => {
+  const c = j.current, [lbl,ic] = WMO(c.weather_code), dly = j.daily, t = 7;
+  return `<div class="card wx">${ico(ic)}<div class="d">${esc(s.name)} · ${s.el} מ'</div>
+  <div class="t">${r0(c.temperature_2m)}°</div><div class="d">${lbl} · מרגיש כמו <bdi dir="ltr">${r0(c.apparent_temperature)}°</bdi></div>
+  <div class="k"><span>רוח <b>${r0(c.wind_speed_10m)} קמ"ש</b></span><span>לחות <b>${r0(c.relative_humidity_2m)}%</b></span>
+  <span>היום <b><bdi dir="ltr">${r0(dly.temperature_2m_min[t])}° / ${r0(dly.temperature_2m_max[t])}°</bdi></b></span>
+  <span>זריחה <b>${dly.sunrise[t].slice(11)}</b></span><span>שקיעה <b>${dly.sunset[t].slice(11)}</b></span></div></div>`;
+};
+
+const drawSnow = (data) => {
+  const svg = $('snowsvg'), W = svg.clientWidth || 600, H = svg.clientHeight || 340;
+  const narrow = W < 520;
+  const base = {x:W*.16, y:H*.86}, mid = {x:W*.5, y:H*.6}, top = {x:W*.82, y:H*.34};
+  const pts = [base, mid, top];
+  const maxD = Math.max(60, ...data.map(d => d.cm));
+  const th = d => 4 + (d.cm/maxD)*Math.min(40, H*.1);
+  const ground = `M0 ${H} L0 ${H*.9} L${base.x} ${base.y} Q${W*.3} ${H*.72} ${mid.x} ${mid.y} Q${W*.68} ${H*.44} ${top.x} ${top.y} L${W} ${H*.42} L${W} ${H}Z`;
+  const snowTop = pts.map((p,i) => ({x:p.x, y:p.y - th(data[i])}));
+  const snowPath = `M0 ${H*.9 - th(data[0])*.6} L${snowTop[0].x} ${snowTop[0].y} Q${W*.3} ${H*.72 - (th(data[0])+th(data[1]))/2} ${snowTop[1].x} ${snowTop[1].y} Q${W*.68} ${H*.44 - (th(data[1])+th(data[2]))/2} ${snowTop[2].x} ${snowTop[2].y} L${W} ${H*.42 - th(data[2])*.6} L${W} ${H*.42} L${top.x} ${top.y} Q${W*.68} ${H*.44} ${mid.x} ${mid.y} Q${W*.3} ${H*.72} ${base.x} ${base.y} L0 ${H*.9}Z`;
+  const fl = data.freeze, flY = fl ? Math.max(8, Math.min(H-8, base.y - (fl-936)/(2500-936)*(base.y-top.y))) : null;
+  const labels = pts.map((p,i) => {
+    const d = data[i], lx = p.x, anchor = 'middle';
+    const ly = snowTop[i].y - 14;
+    return `<circle cx="${p.x}" cy="${snowTop[i].y}" r="5" fill="#ff3b30" stroke="#fff" stroke-width="2"/>
+    <text direction="rtl" x="${lx}" y="${ly}" text-anchor="${anchor}" fill="#fff" font-family="Secular One,sans-serif" font-size="${narrow?20:26}">${d.cm} ס"מ</text>
+    <text direction="rtl" x="${lx}" y="${ly-(narrow?22:28)}" text-anchor="${anchor}" fill="#a9c1da" font-size="13">${d.el} מ'</text>`;
+  }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5f86"/><stop offset="1" stop-color="#1a3556"/></linearGradient></defs>
+  <path d="${ground}" fill="url(#rk)"/><path d="${snowPath}" fill="#f3f9ff"/>
+  ${flY ? `<line x1="0" x2="${W}" y1="${flY}" y2="${flY}" stroke="#6fb8ff" stroke-dasharray="6 6" stroke-width="2"/><text direction="rtl" x="${W-10}" y="${flY+18}" text-anchor="start" fill="#6fb8ff" font-size="13">קו קיפאון ${r0(fl)} מ'</text>` : ''}
+  ${labels}`;
+};
+
+let snowData = null;
+const loadWx = async () => {
+  try {
+    const res = await Promise.all(SPOTS.map(s => fetch(api(s)).then(r => {if(!r.ok) throw 0; return r.json()})));
+    const [town, mid, top] = res;
+    $('now').innerHTML = nowCard(SPOTS[0], town) + nowCard(SPOTS[2], top);
+    const dd = top.daily;
+    $('days').innerHTML = dd.time.slice(7).map((t,i) => {
+      const k = i+7, sn = dd.snowfall_sum[k] || 0, [lbl,ic] = WMO(dd.weather_code[k]);
+      return `<div class="day"><div class="small">${i===0?'היום':esc(dayName(t))}</div>${ico(ic)}<div class="hl">${r0(dd.temperature_2m_min[k])}° / ${r0(dd.temperature_2m_max[k])}°</div>
+      <span class="sn ${sn>=5?'big':''}">${sn>0?`❄ ${sn.toFixed(sn<10?1:0)} ס"מ`:'בלי שלג'}</span></div>`;
+    }).join('');
+    const hourIdx = j => {const h = j.hourly.time, n = j.current.time.slice(0,13); const i = h.findIndex(t => t.startsWith(n)); return i<0?0:i};
+    const depth = j => {const v = j.current.snow_depth ?? j.hourly.snow_depth[hourIdx(j)]; return Math.round((v||0)*100)};
+    snowData = [{el:990,cm:depth(town)},{el:1740,cm:depth(mid)},{el:2500,cm:depth(top)}];
+    snowData.freeze = top.hourly.freezing_level_height[hourIdx(top)];
+    const past = top.daily.snowfall_sum.slice(0,7).reduce((a,b)=>a+(b||0),0);
+    const next = top.daily.snowfall_sum.slice(7).reduce((a,b)=>a+(b||0),0);
+    $('snowstats').innerHTML = [
+      ['בפסגה (2,500 מ\')', snowData[2].cm+' ס"מ'],
+      ['בתחנת הביניים', snowData[1].cm+' ס"מ'],
+      ['ירד ב-7 הימים האחרונים', past.toFixed(0)+' ס"מ'],
+      ['צפוי ב-7 הימים הבאים', next.toFixed(0)+' ס"מ'],
+      ['קו קיפאון עכשיו', (snowData.freeze? r0(snowData.freeze).toLocaleString('he-IL'):'--')+' מ\'']
+    ].map(([a,b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+    drawSnow(snowData);
+    $('bgtime').textContent = 'עודכן ' + new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) + '.';
+  } catch (e) {
+    const msg = `<div class="err">לא הצלחנו להביא נתונים כרגע. נסו לרענן, או בדקו ישירות ב-<a href="https://www.snow-forecast.com/resorts/Bansko/6day/top" target="_blank" rel="noopener">Snow-Forecast</a>.</div>`;
+    $('now').innerHTML = msg; $('snowstats').innerHTML = msg;
+    if (!snowData) drawSnow(Object.assign([{el:990,cm:0},{el:1740,cm:0},{el:2500,cm:0}],{freeze:null}));
+  }
+};
+const ro = new ResizeObserver(() => snowData && drawSnow(snowData)); ro.observe($('snowfig'));
+loadWx(); setInterval(loadWx, 10*60*1000);
+
+/* cams */
+const CAMS = [
+  ['האתר הרשמי · כל המצלמות','בנסקו סקי','2,560','https://www.banskoski.com/'],
+  ['אזור הסקי · SkylineWebcams','פנורמה חיה','1,700','https://www.skylinewebcams.com/webcam/bulgaria/blagoevgrad/bansko/ski-area.html'],
+  ['העיר בנסקו · SkylineWebcams','המרכז ההיסטורי','936','https://www.skylinewebcams.com/webcam/bulgaria/blagoevgrad/bansko/bansko.html'],
+  ['טודורקה · הנקודה הגבוהה','Snow-Online','2,527','https://www.snow-online.com/webcam/bansko-ski-resort-todorka.htm'],
+  ['שיליגרניקה · תחנת ביניים','Snow-Online','1,739','https://www.snow-online.com/webcam/shiligarnika-in-bansko.htm'],
+  ['בנדרישקה פוליאנה','Snow-Online','1,100','https://www.snow-online.com/webcam/bansko-ski-resort-bunderishka-polyana.htm'],
+  ['כל המצלמות במקום אחד','OnTheSnow','—','https://onthesnow.com/pirin/bansko/webcams'],
+  ['מצלמה על מפת רוחות','Windy','—','https://www.windy.com/webcams/1346122821']
+];
+$('camgrid').innerHTML = CAMS.map(([t,src,alt,url]) => `<a class="card cam" href="${url}" target="_blank" rel="noopener"><span class="live"><i></i>LIVE</span>
+<div class="alt">${alt!=='—'?alt+" מ'":'כל האתר'}</div><h3>${esc(t)}</h3><div class="small">${esc(src)}</div><span class="go">פתיחת המצלמה ←</span></a>`).join('');
+
+/* videos */
+const yt = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const VIDS = [
+  ['בנסקו מהאוויר · רחפן 4K','Bansko ski drone 4K',0],
+  ['גלישה בבנסקו · POV GoPro','Bansko skiing GoPro POV',1],
+  ['אפטר-סקי ומסיבות','Bansko apres ski party',3],
+  ['סיור ברחוב הראשי','Bansko walking tour winter 4K',5],
+  ['הגונדולה ושילוגרניקה','Bansko gondola Shiligarnika',2],
+  ['מסלול הסקי-רוד עד העיר','Bansko ski road run',4]
+];
+$('vids').innerHTML = VIDS.map(([t,q,p]) => `<a class="vid" href="${yt(q)}" target="_blank" rel="noopener" style="background-image:url('${FP(PHOTOS[p][0],700)}')"><span class="play"></span><p>${esc(t)}</p></a>`).join('');
+
+/* tips */
+const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-10 4 6 3-4 5 8z"/></svg>';
+const TIPS = [
+  ['להקדים את הגונדולה','התור לגונדולה בבוקר הוא הכי ארוך באתר. מגיעים לפני הפתיחה (בערך 08:30) או עולים אחרי 10:30.'],
+  ['הסקי-רוד הביתה','בסוף היום גולשים 16 ק"מ במסלול שיורד ישר לעיר. מסלול קל, אבל צפוף ומשופשף אחר הצהריים.'],
+  ['ארוחה במחנה','ה"מחנה" הבולגרית: כופתה, צ\'ושקה בורק, קברמה ויין מלניק. המחירים שפויים מאוד.'],
+  ['אפטר-סקי','בבנסקו יש רחוב שלם של ברים ליד הגונדולה. מתחילים בבר שבתחנה התחתונה וממשיכים לעיר.'],
+  ['כסף','מאז 1.1.2026 בולגריה משתמשת ביורו. כרטיס אשראי עובד כמעט בכל מקום, אבל כדאי קצת מזומן למחנות.'],
+  ['מעיינות חמים','אחרי יום גלישה קופצים לבריכות התרמיות בבנסקו או בבנייה הסמוכה (כ-15 דק\' נסיעה).'],
+  ['חירום','מספר חירום אירופי: 112. כדאי לשמור את מספר שירות ההצלה של אתר הסקי מהכרטיס שמקבלים בקופות.'],
+  ['ביטוח','לוודא שבביטוח הנסיעות יש כיסוי לספורט חורף ופינוי בהליקופטר. לא לחסוך פה.']
+];
+$('tipgrid').innerHTML = TIPS.map(([h,p]) => `<div class="card tip"><h3>${PIN}${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+/* kit */
+const KIT = ['דרכון','ביטוח נסיעות עם ספורט חורף','מעיל סקי','מכנסי סקי','שכבה תרמית עליונה','שכבה תרמית תחתונה','פליז','גרבי סקי (3 זוגות לפחות)','כפפות','כובע גרב','באף / חם צוואר','משקפי סקי','משקפי שמש','קרם הגנה SPF50','שפתון הגנה','קסדה (או שוכרים)','מטען + סוללה ניידת','מתאם חשמל אירופאי','בגד ים לספא','נעלי שלג לעיר','תרופות אישיות','רמקול לאפטר-סקי'];
+let kitState = store.get('bansko-kit', {});
+const renderKit = () => {
+  $('kitlist').innerHTML = KIT.map((k,i) => `<label><input type="checkbox" data-i="${i}" ${kitState[i]?'checked':''}><span>${esc(k)}</span></label>`).join('');
+  updKit();
+};
+const updKit = () => {const n = KIT.filter((_,i)=>kitState[i]).length; $('kitcount').textContent = `${n} מתוך ${KIT.length} בתיק`; $('kitbar').style.width = (n/KIT.length*100)+'%'};
+$('kitlist').addEventListener('change', e => {const i = e.target.dataset.i; kitState[i] = e.target.checked; store.set('bansko-kit', kitState); updKit(); if (KIT.every((_,j)=>kitState[j])) toast('התיק מוכן! ⛷')});
+renderKit();
+
+/* crew */
+let crew = store.get('bansko-crew', []);
+const renderCrew = () => {$('crewlist').innerHTML = crew.length ? crew.map((n,i) => `<span>⛷ ${esc(n)}<button type="button" data-i="${i}" aria-label="הסרת ${esc(n)}">✕</button></span>`).join('') : '<span class="small" style="border:0;background:none">עוד אין שמות. מתחילים מעצמך?</span>'};
+$('crewform').addEventListener('submit', e => {e.preventDefault(); const v = $('crewin').value.trim(); if (!v) return; crew.push(v); store.set('bansko-crew', crew); $('crewin').value=''; renderCrew()});
+$('crewlist').addEventListener('click', e => {const b = e.target.closest('button'); if (!b) return; crew.splice(+b.dataset.i,1); store.set('bansko-crew', crew); renderCrew()});
+renderCrew();
+
+tick();
+}
+</script>
+</body>
+</html>
