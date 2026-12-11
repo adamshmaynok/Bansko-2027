@@ -104,6 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:inline-flex;background:var(--line);border-radius:10px;padding:2px;margin-top:22px}
 .seg button{border:0;background:transparent;padding:7px 18px;border-radius:8px;font-size:14px;font-weight:600;min-height:36px}
 .seg button[aria-pressed=true]{background:var(--tile);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#636366;color:#fff}}
 .wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
 .sky{--s1:#3a7bd5;--s2:#78b4f0;color:#fff;background:linear-gradient(180deg,var(--s1),var(--s2));padding:26px 24px 18px;text-align:center;display:flex;flex-direction:column;min-height:380px}
 .sky.k-snow{--s1:#5f7189;--s2:#a7b6c7}.sky.k-cloud{--s1:#54677e;--s2:#8b9fb5}.sky.k-night{--s1:#0b1730;--s2:#2a3f66}
@@ -132,7 +133,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mini .v small{font-size:17px}
 .mini .d{font-size:14px;color:var(--mute)}
 .map{margin-top:16px}
-.map iframe{display:block;width:100%;height:460px;border:0}
+.map{position:relative}.map::before{content:"טוען מפת תחזית…";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.map iframe{position:relative;display:block;width:100%;height:460px;border:0}
 .err{padding:22px;color:var(--mute)}
 
 /* snow */
@@ -153,6 +155,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:12px;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
 .gal figure{flex:0 0 min(84vw,720px);margin:0;scroll-snap-align:center;aspect-ratio:3/2;position:relative;border-radius:24px;overflow:hidden;background:#cfd8e3}
+.ls .off{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}.ls .off b{color:var(--ink);font-weight:600}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal figcaption{position:absolute;inset:auto 0 0 0;padding:36px 18px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));font-weight:600;font-size:15px}
 .gnav{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
@@ -234,9 +237,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tfd .sn{color:var(--blue);font-weight:600;font-size:13px}
 
 /* sos */
-.sos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.sos{display:grid;grid-template-columns:1fr 1fr 1.6fr 1.6fr;gap:16px;margin-top:28px}
 .sos a{padding:20px;color:var(--ink);display:block}
-.sos b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;direction:ltr;text-align:right;white-space:nowrap}
+.sos b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;direction:ltr;text-align:right;white-space:nowrap}
 .sos span{font-size:15px;color:var(--mute)}
 .sos .red b{color:#ff3b30}
 @media(max-width:640px){.sos .wide{grid-column:1/-1}}
@@ -279,7 +282,7 @@ footer p{margin:0 0 8px}
 .toast{position:fixed;bottom:calc(24px + var(--sb));left:50%;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:15px;font-weight:500;transition:.3s;z-index:60;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
-@media(max-width:820px){.trip{grid-template-columns:1fr}.lists{grid-template-columns:1fr}.sos{grid-template-columns:repeat(2,minmax(0,1fr))}.tfd{grid-template-columns:repeat(3,minmax(0,1fr))}.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}.thumbs::-webkit-scrollbar{display:none}.thumb{flex:0 0 132px;scroll-snap-align:start}.lessons{grid-template-columns:1fr}.diag{gap:8px}.diag .tile{padding:12px 6px;border-radius:18px}.diag svg{height:80px}.diag b{font-size:14px}.diag span{font-size:12px;display:block;line-height:1.3}.wgrid{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.snow{grid-template-columns:1fr}.lvl .cm{font-size:44px}}
+@media(max-width:820px){.trip{grid-template-columns:1fr}.lists{grid-template-columns:1fr}.sos{grid-template-columns:repeat(2,minmax(0,1fr))}.tfd{grid-template-columns:repeat(3,minmax(0,1fr))}.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}.thumbs::-webkit-scrollbar{display:none}.thumb{flex:0 0 132px;scroll-snap-align:start}.lessons{grid-template-columns:1fr}.sos b{font-size:26px}.diag{gap:8px}.diag .tile{padding:12px 6px;border-radius:18px}.diag svg{height:80px}.diag b{font-size:14px}.diag span{font-size:12px;display:block;line-height:1.3}.wgrid{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.snow{grid-template-columns:1fr}.lvl .cm{font-size:44px}}
 @media(max-width:640px){section{padding-top:60px}.sum{gap:8px}.sum .tile{padding:14px 12px}.sum b{font-size:30px}.leg .t{font-size:26px}.sos b{font-size:24px}.camhead h3{font-size:18px}.tips{grid-template-columns:1fr}.cd{gap:8px}.cd .tile{border-radius:18px;padding:16px 2px 12px}.heroimg{border-radius:22px;aspect-ratio:4/5}.map iframe{height:400px}.mini .v{font-size:28px}}
 .nav .mini{margin-inline-start:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -314,8 +317,8 @@ footer p{margin:0 0 8px}
   <div class="trip">
     <div class="tile tc">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg>טיסות · אל על</h3>
-      <div class="leg"><div><div class="t">07:25</div><div class="c">תל אביב · טרמינל 3</div></div><div class="mid"><b>LY551</b>ד׳ 6.1 · 2:45 ש׳</div><div class="arr"><div class="t">10:10</div><div class="c">סופיה · טרמינל 2</div></div></div>
-      <div class="leg"><div><div class="t">11:20</div><div class="c">סופיה · טרמינל 2</div></div><div class="mid"><b>LY552</b>ב׳ 11.1 · 2:25 ש׳</div><div class="arr"><div class="t">13:45</div><div class="c">תל אביב · טרמינל 3</div></div></div>
+      <div class="leg"><div><div class="t">07:25</div><div class="c">תל אביב<br>טרמינל 3</div></div><div class="mid"><b>LY551</b>ד׳ 6.1 · 2:45 ש׳</div><div class="arr"><div class="t">10:10</div><div class="c">סופיה<br>טרמינל 2</div></div></div>
+      <div class="leg"><div><div class="t">11:20</div><div class="c">סופיה<br>טרמינל 2</div></div><div class="mid"><b>LY552</b>ב׳ 11.1 · 2:25 ש׳</div><div class="arr"><div class="t">13:45</div><div class="c">תל אביב<br>טרמינל 3</div></div></div>
       <div class="note">הכרטיס הוא Economy Lite, בלי מזוודה רשומה. מי שצריך מזוודה או תיק סקי מוסיף אותם מראש באתר אל על, זה זול יותר מבשדה.</div>
     </div>
     <div class="tile tc">
@@ -484,7 +487,7 @@ const tick = () => {
   const now = Date.now(), ms = Math.max(0, TARGET-now);
   const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60;
   $('d').textContent = d; $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
-  $('dword').textContent = d; $('mini').textContent = `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`;
+  $('dword').textContent = d; $('mini').innerHTML = `<bdi>${d} ימים</bdi> · <bdi dir="ltr">${pad(h)}:${pad(m)}:${pad(s)}</bdi>`;
   $('bar').style.width = Math.min(100, Math.max(1, (now-START)/(TARGET-START)*100)) + '%';
   if (ms === 0) { $('title').textContent = 'היום טסים לבנסקו. יאללה לגלוש!'; return; }
   setTimeout(tick, 1000 - now%1000);
@@ -506,7 +509,7 @@ PHOTOS.slice(0,5).forEach((p,i) => {const im = new Image(); im.alt = p[1]; if (i
 let hi = 0; const himgs = hero.querySelectorAll('img');
 const showHero = () => {himgs.forEach((im,i)=>im.classList.toggle('on',i===hi)); $('herocap').textContent = PHOTOS[hi][1]; hi = (hi+1)%himgs.length};
 showHero(); setInterval(showHero, 6000);
-$('gal').innerHTML = PHOTOS.map(p => `<figure><img loading="lazy" src="${FP(p[0],1400)}" alt="${esc(p[1])}"><figcaption>${esc(p[1])}</figcaption></figure>`).join('');
+$('gal').innerHTML = PHOTOS.map((p,i) => `<figure><img loading="${i<2?'eager':'lazy'}" onerror="this.parentNode.remove()" src="${FP(p[0],1400)}" alt="${esc(p[1])}"><figcaption>${esc(p[1])}</figcaption></figure>`).join('');
 const gstep = dir => {const g=$('gal');g.scrollBy({left:dir*g.clientWidth*.85,behavior:'smooth'})};
 $('gp').onclick = () => gstep(1); $('gn').onclick = () => gstep(-1);
 $('gal').addEventListener('keydown', e => {if(e.key==='ArrowLeft')gstep(-1);if(e.key==='ArrowRight')gstep(1)});
@@ -718,7 +721,8 @@ const loadLifts = async () => {
       `<div class="tile"><b>${open(d.slopes)}<small>/${d.slopes.length}</small></b><span>מסלולים פתוחים</span></div>` +
       `<div class="tile"><b>${d.snowCm ?? '--'}<small> ס"מ</small></b><span>שלג, לפי האתר</span></div>`;
     if (d.notice) {$('liftnote').hidden = false; $('liftnote').textContent = d.notice}
-    const list = (h, a) => `<div class="tile ls"><h3>${h}</h3>${a.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st ${x.open?'on':''}">${x.open?'פתוח':'סגור'}</span></div>`).join('')}</div>`;
+    const list = (h, a) => {const on = a.filter(x => x.open), off = a.filter(x => !x.open);
+      return `<div class="tile ls"><h3>${h} · ${on.length} פתוחים</h3>${on.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st on">פתוח</span></div>`).join('')}${off.length ? `<p class="off"><b>סגורים:</b> <span dir="ltr">${off.map(x => esc(x.name)).join(', ')}</span></p>` : ''}</div>`};
     $('liftlists').innerHTML = list('מעליות', d.lifts) + list('מסלולים', d.slopes);
     $('lifthours').innerHTML = `עודכן לפני ${ago < 1 ? 'פחות מדקה' : ago + ' דק\''} · שעות פעילות:<br><span dir="ltr" lang="en" style="display:block;text-align:left">${esc(d.hours)}</span>`;
   } catch (e) {
