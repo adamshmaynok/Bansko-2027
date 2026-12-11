@@ -141,6 +141,7 @@ body{padding-bottom:calc(70px + var(--sb))}
 .alert.good{background:color-mix(in srgb,var(--blue) 12%,var(--tile))}.alert.good svg{color:var(--blue)}
 .alert.calm svg{color:#34c759}
 .bring{margin-top:28px;padding:4px 0}.bring .r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;min-height:52px;border-bottom:1px solid var(--line)}.bring .r:last-child{border:0}.bring .r span{min-width:0}.bring .r small{display:block;color:var(--mute);font-size:13px}.bring .who{flex:none;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--green,#34c759) 16%,transparent);color:var(--green,#248a3d)}.bring .who.no{background:color-mix(in srgb,var(--orange,#ff9500) 16%,transparent);color:var(--orange,#c93400)}.bring .empty{padding:16px 20px;color:var(--mute);font-size:15px}.live{margin-top:16px}.live ol{margin:0;padding-inline-start:22px;font-size:16px;line-height:1.7}.live p{margin:0 0 10px;font-size:16px}
+.album{margin-top:16px}.album p{margin:0 0 4px;font-size:16px}
 .idp{margin-top:16px}.idp p{margin:0 0 12px;font-size:16px}.idp .kv{font-size:15px}
 .road{margin-top:16px}.road p{margin:0}
 .roadwx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -427,6 +428,12 @@ footer p{margin:0 0 8px}
     <div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&origin=Sofia+Airport&destination=Mountain+Hawk+Park+Bansko&travelmode=driving" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>פקקים בדרך עכשיו</a><a class="act" href="https://www.api.bg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>מצב הכבישים הרשמי</a><a class="act" href="https://www.bgtoll.bg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>קניית ויניטה</a></div>
     <p class="small" style="margin-top:8px">מצב הכבישים: סוכנות תשתיות הכבישים של בולגריה (בבולגרית). הוויניטה: האתר הרשמי של מערכת האגרה.</p>
   </div>
+  <div class="tile tc album" id="album">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>אלבום משותף</h3>
+    <p>כל התמונות והסרטונים של הטיול במקום אחד, באיכות מלאה. כל אחד מעלה מהטלפון, בלי לדחוס את קבוצת הווטסאפ.</p>
+    <div class="acts"><a class="act" href="https://photos.app.goo.gl/2imdSVgR8ZAMTpJ39" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>פתיחה והעלאת תמונות</a></div>
+    <p class="small" style="margin-top:10px">בפעם הראשונה לוחצים "הצטרפות" באלבום, ואז אפשר להוסיף.</p>
+  </div>
 </div></section>
 
 <div class="wrap subnav pane" data-tab="mountain"><a href="#live">מצלמות</a><a href="#lifts">מעליות</a><a href="#weather">מזג אוויר</a></div>
@@ -589,7 +596,7 @@ const tripMode = () => {
   $('title').textContent = done ? 'חזרנו. עד הפעם הבאה.' : `יום ${day} מתוך 6 בבנסקו.`;
   document.querySelector('.hero .lead').textContent = done ? 'היה מטורף. התמונות, המצלמות והתחזית נשארים כאן.' : 'מה פתוח, מה המצב בהר ומה התחזית, ישר כשנכנסים.';
   $('mini').textContent = done ? 'בנסקו 2027' : `יום ${day} מתוך 6`;
-  document.querySelector('.hero .share').innerHTML = '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#live">מצלמות לייב</a>';
+  document.querySelector('.hero .share').innerHTML = done ? '<a class="pill" href="#album">לאלבום התמונות</a>' : '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#album">אלבום משותף</a>';
   return true;
 };
 const MILES = [
