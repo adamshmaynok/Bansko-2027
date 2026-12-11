@@ -39,7 +39,7 @@ jobs:
           cp -r site/. _site/
           cp -r dist _site/game
       - name: Read Bansko lift and slope status
-        run: node scripts/bansko-status.mjs _site/status.json
+        run: node scripts/bansko-status.mjs _site/status.json https://adamshmaynok.github.io/Bansko-2027/status.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

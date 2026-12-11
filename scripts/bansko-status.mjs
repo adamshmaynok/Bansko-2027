@@ -1,11 +1,15 @@
 // Reads the live lift and slope status from the official Bansko ski site and writes it as JSON
 // for the trip page (the site sends no CORS headers, so the browser cannot read it directly).
-// Usage: node scripts/bansko-status.mjs <output.json>
-// Never fails the build: on any problem it writes {"ok":false,...} and the page says so.
+// Usage: node scripts/bansko-status.mjs <output.json> [previous-status-url]
+// Never fails the build. It tries the site a few times; if it still cannot read it, it keeps the
+// last published status (from previous-status-url) so the page shows that, with its age.
+// Only when there is nothing to keep does it write {"ok":false,...}, and the page says so.
 import { writeFileSync } from 'node:fs';
 
 const URL = 'https://www.banskoski.com/en/page/lifts-and-ski-slopes';
 const out = process.argv[2] || 'status.json';
+const previous = process.argv[3];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const text = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
@@ -17,10 +21,24 @@ function rows(block) {
   return list;
 }
 
+async function page() {
+  let last;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const res = await fetch(URL, { headers: { 'User-Agent': 'Mozilla/5.0 (trip page status reader)' }, signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (e) {
+      last = e;
+      console.log(`attempt ${i + 1} failed:`, e.message, e.cause?.code || e.cause?.message || '');
+      await sleep(5000 * (i + 1));
+    }
+  }
+  throw last;
+}
+
 async function main() {
-  const res = await fetch(URL, { headers: { 'User-Agent': 'Mozilla/5.0 (trip page status reader)' }, signal: AbortSignal.timeout(30000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const html = await res.text();
+  const html = await page();
 
   const menuStart = html.indexOf('<nav class="megamenu">');
   const hoursAt = html.indexOf('Working hours', menuStart);
@@ -49,7 +67,20 @@ async function main() {
   console.log(`status: ${lifts.filter((l) => l.open).length}/${lifts.length} lifts, ${slopes.filter((s) => s.open).length}/${slopes.length} slopes open, snow ${data.snowCm} cm`);
 }
 
-main().catch((e) => {
-  writeFileSync(out, JSON.stringify({ ok: false, fetched: new Date().toISOString(), error: String(e.message || e) }));
+main().catch(async (e) => {
   console.log('status unavailable:', e.message || e);
+  if (previous) {
+    try {
+      const res = await fetch(previous, { signal: AbortSignal.timeout(20000) });
+      const old = await res.json();
+      if (old.ok) {
+        writeFileSync(out, JSON.stringify(old, null, 1));
+        console.log('kept the last published status from', old.fetched);
+        return;
+      }
+    } catch (e2) {
+      console.log('no previous status to keep:', e2.message || e2);
+    }
+  }
+  writeFileSync(out, JSON.stringify({ ok: false, fetched: new Date().toISOString(), error: String(e.message || e) }));
 });

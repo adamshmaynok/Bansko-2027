@@ -155,7 +155,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:28px;padding-bottom:12px;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
 .gal figure{flex:0 0 min(84vw,720px);margin:0;scroll-snap-align:center;aspect-ratio:3/2;position:relative;border-radius:24px;overflow:hidden;background:#cfd8e3}
-.ls .off{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}.ls .off b{color:var(--ink);font-weight:600}
+.ls .off summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;font-size:15px;font-weight:600;color:var(--mute)}.ls .off summary::-webkit-details-marker{display:none}.ls .off summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-inline-end:4px}.ls .off[open] summary::after{transform:rotate(-135deg)}.ls .off .li:last-child{border-bottom:0}
 .gal img{width:100%;height:100%;object-fit:cover;display:block}
 .gal figcaption{position:absolute;inset:auto 0 0 0;padding:36px 18px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));font-weight:600;font-size:15px}
 .gnav{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
@@ -313,7 +313,7 @@ footer p{margin:0 0 8px}
 <main>
 <section id="trip"><div class="wrap">
   <div class="eyebrow">הטיול שלנו</div>
-  <h2><bdi dir="ltr">6–11</bdi> בינואר. 9 חברים, וילה אחת.</h2>
+  <h2><bdi dir="ltr">6–11</bdi> בינואר.<br>9 חברים, וילה אחת.</h2>
   <div class="trip">
     <div class="tile tc">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg>טיסות · אל על</h3>
@@ -722,7 +722,7 @@ const loadLifts = async () => {
       `<div class="tile"><b>${d.snowCm ?? '--'}<small> ס"מ</small></b><span>שלג, לפי האתר</span></div>`;
     if (d.notice) {$('liftnote').hidden = false; $('liftnote').textContent = d.notice}
     const list = (h, a) => {const on = a.filter(x => x.open), off = a.filter(x => !x.open);
-      return `<div class="tile ls"><h3>${h} · ${on.length} פתוחים</h3>${on.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st on">פתוח</span></div>`).join('')}${off.length ? `<p class="off"><b>סגורים:</b> <span dir="ltr">${off.map(x => esc(x.name)).join(', ')}</span></p>` : ''}</div>`};
+      return `<div class="tile ls"><h3>${h} · ${on.length} פתוחים</h3>${on.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st on">פתוח</span></div>`).join('')}${off.length ? `<details class="off"><summary>סגורים (${off.length})</summary>${off.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st">סגור</span></div>`).join('')}</details>` : ''}</div>`};
     $('liftlists').innerHTML = list('מעליות', d.lifts) + list('מסלולים', d.slopes);
     $('lifthours').innerHTML = `עודכן לפני ${ago < 1 ? 'פחות מדקה' : ago + ' דק\''} · שעות פעילות:<br><span dir="ltr" lang="en" style="display:block;text-align:left">${esc(d.hours)}</span>`;
   } catch (e) {
