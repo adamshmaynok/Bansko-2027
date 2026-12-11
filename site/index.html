@@ -69,6 +69,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .heroimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease,transform 9s ease}
 .heroimg img.on{opacity:1;transform:scale(1.06)}
 .heroimg .cap{position:absolute;inset:auto 0 0 0;padding:40px 22px 18px;color:#fff;text-align:start;background:linear-gradient(transparent,rgba(0,0,0,.55));font-weight:600;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.act{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 16px;border-radius:99px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-size:15px;font-weight:600}
+.act svg{width:18px;height:18px;flex:none}
+.act:active{opacity:.7}
+.more-btn{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:16px;background:var(--tile);box-shadow:var(--sh);color:var(--blue);font-size:16px;font-weight:600}
+.clip>.x{display:none}.clip.all>.x{display:flex}.lessons.clip.all>.x{display:grid}
+.ann .small{display:block;margin-bottom:4px}
+.ann p{margin:0}
+.tf.compact{padding:14px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.tf.compact h3{font-size:16px}.tf.compact p{margin:0}
+.official{margin-top:28px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}.official b{font-size:40px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}.official b small{font-size:20px;color:var(--mute);font-weight:600}.official span{color:var(--mute);font-size:15px}.official span strong{display:block;color:var(--ink);font-size:17px}
+.lvl .alt em{font-style:normal;font-weight:500;opacity:.8}
 .share{margin-top:22px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:99px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:500}
 .pill.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
@@ -266,12 +277,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pistes i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
 
 /* floating menu */
-.fab{position:fixed;z-index:70;bottom:calc(20px + var(--sb));inset-inline-end:20px;width:58px;height:58px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,113,227,.35),0 2px 6px rgba(0,0,0,.15);transition:transform .2s}
+.fab{position:fixed;z-index:70;bottom:calc(16px + var(--sb));inset-inline-end:16px;width:52px;height:52px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,113,227,.35),0 2px 6px rgba(0,0,0,.15);transition:transform .3s cubic-bezier(.2,.9,.3,1),opacity .3s}
+.fab.away{transform:translateY(90px);opacity:0;pointer-events:none}
 .fab:active{transform:scale(.94)}
 .fab svg{width:24px;height:24px}
 .scrim{position:fixed;inset:0;z-index:68;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;z-index:69;bottom:calc(90px + var(--sb));inset-inline-end:20px;width:min(300px,calc(100vw - 40px));max-height:calc(100svh - 130px);overflow:auto;background:color-mix(in srgb,var(--tile) 88%,transparent);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:8px;transform-origin:bottom left;transform:scale(.85) translateY(10px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s}
+.sheet{position:fixed;z-index:69;bottom:calc(80px + var(--sb));inset-inline-end:16px;width:min(300px,calc(100vw - 40px));max-height:calc(100svh - 130px);overflow:auto;background:color-mix(in srgb,var(--tile) 88%,transparent);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:8px;transform-origin:bottom left;transform:scale(.85) translateY(10px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.2,.9,.3,1.2),opacity .2s}
 .sheet.on{transform:none;opacity:1;pointer-events:auto}
 .sheet{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .sheet a{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px 6px;border-radius:14px;color:var(--ink);font-size:14px;font-weight:500;min-height:68px;line-height:1.2}
@@ -286,6 +298,7 @@ footer p{margin:0 0 8px}
 @media(max-width:820px){.trip{grid-template-columns:1fr}.lists{grid-template-columns:1fr}.sos{grid-template-columns:repeat(2,minmax(0,1fr))}.tfd{grid-template-columns:repeat(3,minmax(0,1fr))}.thumbs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 10px}.thumbs::-webkit-scrollbar{display:none}.thumb{flex:0 0 132px;scroll-snap-align:start}.lessons{grid-template-columns:1fr}.sos b{font-size:26px}.diag{gap:8px}.diag .tile{padding:12px 6px;border-radius:18px}.diag svg{height:80px}.diag b{font-size:14px}.diag span{font-size:12px;display:block;line-height:1.3}.wgrid{grid-template-columns:1fr}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.snow{grid-template-columns:1fr}.lvl .cm{font-size:44px}}
 @media(max-width:640px){section{padding-top:60px}.sum{gap:8px}.sum .tile{padding:14px 12px}.sum b{font-size:30px}.sum span{font-size:13px}.sum .lg{display:none}.sum b{font-size:clamp(24px,7.5vw,30px)}.sum b small{font-size:15px}.leg .t{font-size:26px}.sos b{font-size:24px}.camhead h3{font-size:18px}.tips{grid-template-columns:1fr}.cd{gap:8px}.cd .tile{border-radius:18px;padding:16px 2px 12px}.heroimg{border-radius:22px;aspect-ratio:4/5}.map iframe{height:400px}.mini .v{font-size:28px}}
 .nav .mini{margin-inline-start:auto}
+.ontrip .cd,.ontrip .prog{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -320,30 +333,32 @@ footer p{margin:0 0 8px}
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg>טיסות · אל על</h3>
       <div class="leg"><div><div class="t">07:25</div><div class="c">תל אביב<br>טרמינל 3</div></div><div class="mid"><b>LY551</b>ד׳ 6.1 · 2:45 ש׳</div><div class="arr"><div class="t">10:10</div><div class="c">סופיה<br>טרמינל 2</div></div></div>
       <div class="leg"><div><div class="t">11:20</div><div class="c">סופיה<br>טרמינל 2</div></div><div class="mid"><b>LY552</b>ב׳ 11.1 · 2:25 ש׳</div><div class="arr"><div class="t">13:45</div><div class="c">תל אביב<br>טרמינל 3</div></div></div>
+      <div class="acts"><a class="act" href="trip.ics" download="bansko-2027.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>הוספה ליומן</a></div>
       <div class="note">הכרטיס הוא Economy Lite, בלי מזוודה רשומה. מי שצריך מזוודה או תיק סקי מוסיף אותם מראש באתר אל על, זה זול יותר מבשדה.</div>
     </div>
     <div class="tile tc">
       <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Mountain Hawk Park</h3>
       <div class="facts2"><span>וילה פרטית</span><span>5 חדרי שינה</span><span>4 חדרי רחצה</span><span>ג׳קוזי בחוץ</span><span>סאונה</span><span>אח</span><span>מנגל מקורה</span></div>
       <dl class="kv">
-        <dt>כתובת</dt><dd><a href="https://www.google.com/maps/search/?api=1&query=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><bdi dir="ltr">130 Betolovoto, Bansko</bdi></a></dd>
+        <dt>כתובת</dt><dd><bdi dir="ltr">130 Betolovoto, Bansko</bdi></dd>
         <dt>צ׳ק-אין</dt><dd>ד׳ 6.1, <bdi dir="ltr">15:00–24:00</bdi>. נציג יפגוש אותנו בווילה</dd>
         <dt>צ׳ק-אאוט</dt><dd>ב׳ 11.1, עד 11:00</dd>
         <dt>פיקדון</dt><dd>€400 במזומן בהגעה, חוזר ביציאה</dd>
-        <dt>המארח</dt><dd><a href="tel:+359887704592"><bdi dir="ltr">+359 88 770 4592</bdi></a></dd>
+        <dt>המארח</dt><dd><bdi dir="ltr">+359 88 770 4592</bdi></dd>
       </dl>
+      <div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לווילה</a><a class="act" href="tel:+359887704592"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>התקשרות למארח</a></div>
     </div>
   </div>
   <div class="tile plan">
     <h3>יום ראשון · ד׳ 6.1</h3>
     <div class="step"><time>04:25</time><div><b>בנתב״ג, טרמינל 3</b><span>3 שעות לפני ההמראה</span></div></div>
     <div class="step"><time>10:10</time><div><b>נחיתה בסופיה, טרמינל 2</b><span>אוספים את 3 הרכבים מההשכרה בשדה</span></div></div>
-    <div class="step"><time>11:30</time><div><b>דקטלון ויטושה, להשלמת ציוד</b><span><bdi dir="ltr">ul. Olimpiyska 4</bdi>, מלאדוסט 4 · כ-20 דק׳ מהשדה, בדרך דרומה · פתוח <bdi dir="ltr">10:00–21:00</bdi></span><br><a href="https://www.google.com/maps/search/?api=1&query=Decathlon+Vitosha+Olimpiyska+4+Sofia" target="_blank" rel="noopener">ניווט לדקטלון</a></div></div>
-    <div class="step"><time>13:30</time><div><b>נוסעים לבנסקו</b><span>כ-160 ק״מ, כשעתיים: כביש A3 (סטרומה) עד סימיטלי ואז כביש 19 דרך רזלוג</span><br><a href="https://www.google.com/maps/dir/?api=1&origin=Decathlon+Vitosha+Sofia&destination=Mountain+Hawk+Park+Bansko" target="_blank" rel="noopener">מסלול מהדקטלון לווילה</a></div></div>
+    <div class="step"><time>11:30</time><div><b>דקטלון ויטושה, להשלמת ציוד</b><span><bdi dir="ltr">ul. Olimpiyska 4</bdi>, מלאדוסט 4 · כ-20 דק׳ מהשדה, בדרך דרומה · פתוח <bdi dir="ltr">10:00–21:00</bdi></span><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Decathlon+Vitosha+Olimpiyska+4+Sofia" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לדקטלון</a></div></div></div>
+    <div class="step"><time>13:30</time><div><b>נוסעים לבנסקו</b><span>כ-160 ק״מ, כשעתיים: כביש A3 (סטרומה) עד סימיטלי ואז כביש 19 דרך רזלוג</span><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&origin=Decathlon+Vitosha+Sofia&destination=Mountain+Hawk+Park+Bansko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>מסלול לווילה</a></div></div></div>
     <div class="step"><time>16:00</time><div><b>צ׳ק-אין בווילה</b><span>מתמקמים, ג׳קוזי, ערב ראשון בעיר</span></div></div>
     <h3>יום אחרון · ב׳ 11.1</h3>
     <div class="step"><time>06:30</time><div><b>יוצאים מהווילה</b><span>צ׳ק-אאוט ומחזירים את הפיקדון בערב הקודם, אם אפשר</span></div></div>
-    <div class="step"><time>09:00</time><div><b>מחזירים רכבים בשדה בסופיה</b><span>ממלאים דלק לפני</span></div></div>
+    <div class="step"><time>09:00</time><div><b>מחזירים רכבים בשדה בסופיה</b><span>ממלאים דלק לפני</span><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Sofia+Airport+Terminal+2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לשדה</a></div></div></div>
     <div class="step"><time>11:20</time><div><b>המראה הביתה</b><span>נחיתה בתל אביב ב-13:45</span></div></div>
     <h3>לפני שיוצאים לכביש</h3>
     <div class="step"><time>!</time><div><b>צמיגי חורף וויניטה</b><span>בבולגריה חובה צמיגי חורף בחורף, ובכבישים המהירים צריך ויניטה אלקטרונית. לוודא בהשכרה ששניהם כלולים, ולשאול על שרשראות שלג לדרך להר.</span></div></div>
@@ -368,15 +383,16 @@ footer p{margin:0 0 8px}
   <h2>מה פתוח היום.</h2>
   <p class="lead">המצב הרשמי מהאתר של בנסקו, מתעדכן כל חצי שעה.</p>
   <div class="sum" id="liftsum"></div>
-  <div class="tile ann" id="liftnote" dir="ltr" lang="en" hidden></div>
+  <div class="acts" style="margin-top:12px"><a class="act" href="#pmap">מפת המסלולים</a><a class="act" href="#live">מצלמות לייב</a></div>
+  <div class="tile ann" id="liftnote" hidden><span class="small">הודעה מאתר הסקי (באנגלית)</span><p dir="ltr" lang="en" id="liftnotetx"></p></div>
   <div class="lists" id="liftlists"></div>
-  <div class="tile pmap"><button type="button" id="pmapbtn" aria-label="הגדלת מפת המסלולים"><img id="pmapimg" src="https://www.banskoski.com/uploads/skimap-image.jpg" alt="מפת המסלולים הרשמית של בנסקו" loading="lazy"></button><p id="lifthours">מפת המסלולים הרשמית. לחיצה מגדילה.</p></div>
+  <div class="tile pmap" id="pmap"><button type="button" id="pmapbtn" aria-label="הגדלת מפת המסלולים"><img id="pmapimg" src="https://www.banskoski.com/uploads/skimap-image.jpg" alt="מפת המסלולים הרשמית של בנסקו" loading="lazy"></button><p id="lifthours">מפת המסלולים הרשמית. לחיצה מגדילה.</p></div>
 </div></section>
 
 <section id="weather"><div class="wrap">
   <div class="eyebrow">מזג אוויר</div>
   <h2>תנאים ותחזית בזמן אמת.</h2>
-  <div class="tile tf" id="tripfc"><h3>מה צפוי כשנגיע</h3><p class="small" id="tripfcnote">טוען…</p><div class="tfd" id="tripfcd"></div></div>
+  <div class="tile tf compact" id="tripfc"><h3>מה צפוי כשנגיע</h3><p class="small" id="tripfcnote">טוען…</p><div class="tfd" id="tripfcd"></div></div>
   <div class="seg" role="group" aria-label="מיקום"><button type="button" data-s="top" aria-pressed="true">פסגה · 2,500 מ'</button><button type="button" data-s="town" aria-pressed="false">העיר · 936 מ'</button></div>
   <div class="wgrid">
     <div class="tile sky" id="sky"><div class="err" style="color:#fff">טוען נתונים…</div></div>
@@ -392,7 +408,8 @@ footer p{margin:0 0 8px}
 <section id="snow"><div class="wrap">
   <div class="eyebrow">שלג</div>
   <h2>כמה שלג יש על המסלולים.</h2>
-  <p class="lead">עומק שלג בשלושה גבהים של אתר הסקי, לפי מודל מזג האוויר. מתעדכן כל 10 דקות.</p>
+  <p class="lead">קודם המדידה הרשמית של אתר הסקי. מתחתיה הערכה של מודל מזג האוויר לשלושה גבהים, שיכולה להיות שונה ממנה.</p>
+  <div class="tile official" id="snowoff" hidden><span><strong>המדידה הרשמית</strong>לפי האתר של בנסקו</span><b id="snowoffv"></b></div>
   <div class="snow" id="snowlv"></div>
   <div class="facts">
     <div class="tile fact"><b>75 ק"מ</b><span>מסלולים</span></div>
@@ -408,7 +425,8 @@ footer p{margin:0 0 8px}
   <p class="lead">הצעדים הראשונים, לפי הסדר. לא מחליף מדריך: ביום הראשון כדאי לקחת שיעור באחד מבתי הספר לסקי בבנסקו.</p>
   <div class="seg learnseg" role="group" aria-label="סוג גלישה"><button type="button" data-l="ski" aria-pressed="true">סקי</button><button type="button" data-l="board" aria-pressed="false">סנובורד</button></div>
   <div class="diag" id="diag"></div>
-  <div class="lessons" id="lessons"></div>
+  <div class="lessons clip" id="lessons"></div>
+  <button type="button" class="more-btn" data-clip="lessons">כל 8 השלבים</button>
   <div class="tile rules">
     <h3>צבעי המסלולים</h3>
     <div class="pistes"><span><i style="background:#0a84ff"></i>כחול: קל</span><span><i style="background:#ff3b30"></i>אדום: בינוני</span><span><i style="background:#1d1d1f;box-shadow:0 0 0 1px #888"></i>שחור: קשה</span></div>
@@ -439,14 +457,15 @@ footer p{margin:0 0 8px}
 
 <section id="kit"><div class="wrap">
   <div class="kithead"><div><div class="eyebrow">רשימת ציוד</div><h2>מה בתיק.</h2></div><div class="small" id="kitcount"></div></div>
-  <div class="tile list" id="kitlist"></div>
+  <div class="tile list clip" id="kitlist"></div>
+  <button type="button" class="more-btn" data-clip="kitlist">כל 22 הפריטים</button>
   <div class="eyebrow" style="margin-top:60px" id="crew">החבר'ה</div>
   <h2>מי נוסע.</h2>
   <div class="tile crewbox">
     <form id="crewform"><input id="crewin" maxlength="30" placeholder="הוספת שם" aria-label="שם"><button class="pill" type="submit">הוספה</button></form>
     <div class="people" id="people"></div>
   </div>
-  <p class="small" style="margin-top:10px">הרשימות נשמרות בטלפון הזה בלבד.</p>
+  <p class="small" style="margin-top:10px">רשימת הציוד ושמות הנוסעים נשמרים רק בטלפון שלך. החברים לא רואים אותם.</p>
 </div></section>
 <section id="sos"><div class="wrap">
   <div class="eyebrow">חירום</div>
@@ -463,7 +482,7 @@ footer p{margin:0 0 8px}
 
 <footer><div class="wrap">
   <p>נתוני מזג אוויר ושלג: Open-Meteo ו-Windy. מצלמות: banskoski.com. תמונות: Wikimedia Commons, ברישיונות Creative Commons של הצלמים. נתוני האתר: skiresort.info.</p>
-  <p>עומק השלג הוא הערכת מודל ולא מדידה בשטח.</p>
+  <p>עומק השלג לפי גובה הוא הערכת מודל. המדידה הרשמית היא של אתר הסקי.</p>
   <p><a href="./game/">משחק המרוצים</a></p>
 </div></footer>
 <div class="toast" id="toast"></div>
@@ -484,13 +503,29 @@ const FP = (f,w) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + enc
 
 /* countdown */
 const pad = n => String(n).padStart(2,'0');
+const NOW_Q = new URLSearchParams(location.search).get('now');
+const clock = () => NOW_Q ? new Date(NOW_Q).getTime() + (Date.now() - LOADED) : Date.now();
+const LOADED = Date.now();
+const DAY1 = new Date('2027-01-06T00:00:00+02:00').getTime(), HOME = new Date('2027-01-11T14:00:00+02:00').getTime();
+const tripMode = () => {
+  const now = clock(); if (now < DAY1) return false;
+  document.body.classList.add('ontrip');
+  const day = Math.min(6, Math.floor((now - DAY1)/864e5) + 1), done = now >= HOME;
+  $('title').textContent = done ? 'חזרנו. עד הפעם הבאה.' : `יום ${day} מתוך 6 בבנסקו.`;
+  document.querySelector('.hero .lead').textContent = done ? 'היה מטורף. התמונות, המצלמות והתחזית נשארים כאן.' : 'מה פתוח, מה המצב בהר ומה התחזית, ישר כשנכנסים.';
+  $('mini').textContent = done ? 'בנסקו 2027' : `יום ${day} מתוך 6`;
+  document.querySelector('.hero .share').innerHTML = '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#live">מצלמות לייב</a>';
+  if (!done) {const m = document.querySelector('main'), trip = $('trip'); ['live','lifts','weather'].forEach(id => m.insertBefore($(id), trip))}
+  return true;
+};
 const tick = () => {
-  const now = Date.now(), ms = Math.max(0, TARGET-now);
+  if (document.body.classList.contains('ontrip')) return;
+  if (clock() >= DAY1 && tripMode()) return;
+  const now = clock(), ms = Math.max(0, TARGET-now);
   const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60;
   $('d').textContent = d; $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
   $('dword').textContent = d; $('mini').innerHTML = `<bdi>${d} ימים</bdi> · <bdi dir="ltr">${pad(h)}:${pad(m)}:${pad(s)}</bdi>`;
   $('bar').style.width = Math.min(100, Math.max(1, (now-START)/(TARGET-START)*100)) + '%';
-  if (ms === 0) { $('title').textContent = 'היום טסים לבנסקו. יאללה לגלוש!'; return; }
   setTimeout(tick, 1000 - now%1000);
 };
 tick();
@@ -593,7 +628,7 @@ const DIAG = {
 let learn = store.get('bansko-learn','ski');
 const renderLearn = () => {
   document.querySelectorAll('.learnseg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l===learn));
-  $('lessons').innerHTML = LESSONS[learn].map(([h,lv,p],i) => `<div class="tile lesson"><span class="n">${i+1}</span><h3>${esc(h)}<span class="lv">${esc(lv)}</span></h3><p>${esc(p)}</p></div>`).join('');
+  $('lessons').innerHTML = LESSONS[learn].map(([h,lv,p],i) => `<div class="tile lesson${i>3?' x':''}"><span class="n">${i+1}</span><h3>${esc(h)}<span class="lv">${esc(lv)}</span></h3><p>${esc(p)}</p></div>`).join('');
   $('diag').innerHTML = DIAG[learn].map(([t,d,g]) => `<div class="tile"><svg viewBox="0 0 200 150" aria-hidden="true">${g}</svg><b>${t}</b><span>${d}</span></div>`).join('');
 };
 document.querySelector('.learnseg').addEventListener('click', e => {const b = e.target.closest('button'); if (!b) return; learn = b.dataset.l; store.set('bansko-learn', learn); renderLearn()});
@@ -674,7 +709,7 @@ const renderSnow = () => {
   const depth = k => {const j = W[k]; const v = j.current.snow_depth ?? j.hourly.snow_depth[hourIdx(j)]; return Math.round((v||0)*100)};
   const sum = (k,a,b) => W[k].daily.snowfall_sum.slice(a,b).reduce((x,y)=>x+(y||0),0);
   const vals = keys.map(depth), mx = Math.max(100, ...vals);
-  $('snowlv').innerHTML = keys.map((k,i) => `<div class="tile lvl"><div class="alt">${esc(SPOTS[k].name)} · ${SPOTS[k].el.toLocaleString('he-IL')} מ'</div>
+  $('snowlv').innerHTML = keys.map((k,i) => `<div class="tile lvl"><div class="alt">${esc(SPOTS[k].name)} · ${SPOTS[k].el.toLocaleString('he-IL')} מ' · <em>הערכת מודל</em></div>
     <div class="cm">${vals[i]} <small>ס"מ</small></div>
     <div class="more">ירד בשבוע האחרון: ${r0(sum(k,0,7))} ס"מ · צפוי ב-10 ימים: ${r0(sum(k,7,17))} ס"מ</div>
     <div class="gauge"><i style="width:${vals[i]/mx*100}%"></i></div></div>`).join('');
@@ -699,9 +734,10 @@ const renderTripFc = () => {
   const j = W.top; if (!j) return;
   const D = j.daily, have = TRIP_DAYS.filter(d => D.time.includes(d));
   if (!have.length) {
-    $('tripfcnote').textContent = 'התחזית לימי הטיול תופיע כאן מ-22 בדצמבר, כשה-6 בינואר ייכנס לטווח התחזית (16 יום).';
-    $('tripfcd').innerHTML = ''; return;
+    $('tripfcnote').textContent = 'תופיע כאן מ-22 בדצמבר, כשימי הטיול ייכנסו לטווח התחזית.';
+    $('tripfcd').innerHTML = ''; $('tripfc').classList.add('compact'); return;
   }
+  $('tripfc').classList.remove('compact');
   $('tripfcnote').textContent = `תחזית לפסגה (2,500 מ') לימים שכבר בטווח${have.length < TRIP_DAYS.length ? ', השאר יתווספו בימים הקרובים' : ''}. ככל שמתקרבים היא מדויקת יותר.`;
   $('tripfcd').innerHTML = have.map(d => {const i = D.time.indexOf(d), sn = D.snowfall_sum[i]||0;
     return `<div><b>${dname(d)} ${+d.slice(8)}.1</b>${ico(WMO(D.weather_code[i])[1])}<div>${deg(D.temperature_2m_min[i])} / ${deg(D.temperature_2m_max[i])}</div><div class="sn">${sn>=.5?`${r0(sn)} ס"מ שלג`:'&nbsp;'}</div></div>`}).join('');
@@ -721,7 +757,8 @@ const loadLifts = async () => {
       `<div class="tile"><b><bdi dir="ltr">${open(d.lifts)}<small>/${d.lifts.length}</small></bdi></b><span>מעליות <i class="lg">פתוחות</i></span></div>` +
       `<div class="tile"><b><bdi dir="ltr">${open(d.slopes)}<small>/${d.slopes.length}</small></bdi></b><span>מסלולים <i class="lg">פתוחים</i></span></div>` +
       `<div class="tile"><b>${d.snowCm ?? '--'}<small> ס"מ</small></b><span>שלג בהר</span></div>`;
-    if (d.notice) {$('liftnote').hidden = false; $('liftnote').textContent = d.notice}
+    if (d.snowCm != null) {$('snowoff').hidden = false; $('snowoffv').innerHTML = `${d.snowCm} <small>ס"מ</small>`}
+    if (d.notice) {$('liftnote').hidden = false; $('liftnotetx').textContent = d.notice}
     const list = (h, a) => {const on = a.filter(x => x.open), off = a.filter(x => !x.open);
       return `<div class="tile ls"><h3>${h} · ${on.length} פתוחים</h3>${on.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st on">פתוח</span></div>`).join('')}${off.length ? `<details class="off"><summary>סגורים (${off.length})</summary>${off.map(x => `<div class="li"><span>${esc(x.name)}</span><span class="st">סגור</span></div>`).join('')}</details>` : ''}</div>`};
     $('liftlists').innerHTML = list('מעליות', d.lifts) + list('מסלולים', d.slopes);
@@ -732,6 +769,16 @@ const loadLifts = async () => {
 };
 loadLifts(); setInterval(loadLifts, 10*60*1000);
 $('pmapbtn').addEventListener('click', () => {$('lbimg').src = $('pmapimg').src; $('lbcap').textContent = 'מפת המסלולים של בנסקו'; $('lightbox').classList.add('on'); $('lbclose').focus()});
+
+/* show-all buttons for the long lists */
+document.querySelectorAll('.more-btn').forEach(b => {
+  const label = b.textContent;
+  b.addEventListener('click', () => {const el = $(b.dataset.clip), all = el.classList.toggle('all'); b.textContent = all ? 'פחות' : label; if (!all) el.scrollIntoView({block:'start'})});
+});
+
+/* the menu button steps aside while scrolling down, so it does not cover content */
+{let lastY = scrollY;
+addEventListener('scroll', () => {const y = scrollY; if (Math.abs(y-lastY) < 8) return; fab.classList.toggle('away', y > lastY && y > 300 && !sheet.classList.contains('on')); lastY = y}, {passive:true});}
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
@@ -750,7 +797,7 @@ $('tipgrid').innerHTML = TIPS.map(([h,p]) => `<div class="tile tip"><h3>${esc(h)
 const KIT = ['דרכון','ביטוח נסיעות עם ספורט חורף','מעיל סקי','מכנסי סקי','שכבה תרמית עליונה','שכבה תרמית תחתונה','פליז','גרבי סקי (3 זוגות לפחות)','כפפות','כובע גרב','באף / חם צוואר','משקפי סקי','משקפי שמש','קרם הגנה SPF50','שפתון הגנה','קסדה (או שוכרים)','מטען + סוללה ניידת','מתאם חשמל אירופאי','בגד ים לספא','נעלי שלג לעיר','תרופות אישיות','רמקול לאפטר-סקי'];
 let kit = store.get('bansko-kit', {});
 const kitCount = () => {$('kitcount').textContent = `${KIT.filter((_,i)=>kit[i]).length} מתוך ${KIT.length} פריטים`};
-$('kitlist').innerHTML = KIT.map((k,i) => `<label><input type="checkbox" data-i="${i}" ${kit[i]?'checked':''}><span>${esc(k)}</span></label>`).join('');
+$('kitlist').innerHTML = KIT.map((k,i) => `<label${i>7?' class="x"':''}><input type="checkbox" data-i="${i}" ${kit[i]?'checked':''}><span>${esc(k)}</span></label>`).join('');
 $('kitlist').addEventListener('change', e => {kit[e.target.dataset.i] = e.target.checked; store.set('bansko-kit', kit); kitCount()});
 kitCount();
 
