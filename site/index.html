@@ -21,10 +21,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Heebo (SIL Open Font License), served from this site: no extra connection before the first paint,
+   and it works offline. One variable file per script covers every weight. */
+@font-face{font-family:'Heebo';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/heebo-hebrew.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:'Heebo';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/heebo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* VOICE: calm, precise, premium. Like a product page and the iOS Weather app.
    IDEA: the trip as a product launch: one date, one big number, everything else in clean tiles.
    PICTURE: real Bansko photography in large rounded frames; live video front and centre.
@@ -614,6 +616,7 @@ const START = new Date('2026-12-11T00:00:00+02:00').getTime();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const onTab = fn => new MutationObserver(fn).observe(document.body, {attributes: true, attributeFilter: ['data-cur']});
 const toast = t => {const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)};
 const FP = (f,w) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=' + w;
 
@@ -664,10 +667,20 @@ const PHOTOS = [
   ['Pirin_-_hiking_trail_from_Vihren.jpg','רכס הפירין']
 ];
 const hero = $('heroimg');
-PHOTOS.slice(0,5).forEach((p,i) => {const im = new Image(); im.alt = p[1]; if (i) im.loading = 'lazy'; im.src = FP(p[0],2000); hero.insertBefore(im, $('herocap'))});
+// Photo width matched to the screen (about 1000px on a phone instead of 2000px), and each photo is
+// fetched only one slide before it is shown, so a quick visit downloads one photo, not five.
+const HW = Math.min(2000, Math.ceil(Math.min(innerWidth - 40, 1100) * Math.min(devicePixelRatio || 1, 2.5) / 200) * 200);
+PHOTOS.slice(0,5).forEach((p,i) => {const im = new Image(); im.alt = p[1]; im.decoding = 'async'; if (!i) {im.src = FP(p[0],HW); im.fetchPriority = 'high'} hero.insertBefore(im, $('herocap'))});
 let hi = 0; const himgs = hero.querySelectorAll('img');
-const showHero = () => {himgs.forEach((im,i)=>im.classList.toggle('on',i===hi)); $('herocap').textContent = PHOTOS[hi][1]; hi = (hi+1)%himgs.length};
-showHero(); setInterval(showHero, 6000);
+const want = i => {const im = himgs[i % himgs.length]; if (!im.src) im.src = FP(PHOTOS[i % himgs.length][0], HW)};
+const showHero = () => {
+  if (document.hidden || document.body.dataset.cur !== 'trip') return;
+  if (!himgs[hi].complete) {want(hi); return}
+  himgs.forEach((im,i)=>im.classList.toggle('on',i===hi)); $('herocap').textContent = PHOTOS[hi][1];
+  hi = (hi+1)%himgs.length; want(hi);
+};
+himgs[0].classList.add('on'); $('herocap').textContent = PHOTOS[0][1]; hi = 1; want(1);
+setInterval(showHero, 6000);
 
 
 /* live cams: the resort's own snapshots, refreshed every 60 seconds like on banskoski.com */
@@ -689,11 +702,20 @@ const setMain = () => {
   $('camimg').src = camURL(c, camStamp); $('camimg').alt = `מצלמה חיה: ${c.name}`;
   document.querySelectorAll('.thumb').forEach((b,i) => b.setAttribute('aria-pressed', i===camSel));
 };
+// Cam snapshots are about 50 KB each. They refresh only while the mountain tab is on screen (not in
+// another tab or with the phone locked), and the small thumbnails every 5 minutes instead of every minute.
+const camsLive = () => !document.hidden && document.body.dataset.cur === 'mountain';
+let thumbStamp = camStamp, thumbsSeen = false;
+new IntersectionObserver(es => {thumbsSeen = es.some(e => e.isIntersecting)}).observe($('thumbs'));
 const refreshCams = () => {
+  if (!camsLive()) return;
   camStamp = Date.now();
   const main = new Image(); main.onload = () => {$('camimg').src = main.src}; main.src = camURL(CAMS[camSel], camStamp);
-  document.querySelectorAll('.thumb img').forEach((im,i) => {const n = new Image(); n.onload = () => {im.src = n.src}; n.src = camURL(CAMS[i], camStamp)});
+  if (thumbsSeen && camStamp - thumbStamp >= 5*60000) {thumbStamp = camStamp; document.querySelectorAll('.thumb img').forEach((im,i) => {const n = new Image(); n.onload = () => {im.src = n.src}; n.src = camURL(CAMS[i], camStamp)})}
 };
+const camsBack = () => {if (camsLive() && Date.now() - camStamp > 60000) {refreshCams(); sumImg()}};
+onTab(camsBack); document.addEventListener('visibilitychange', camsBack);
+$('camimg').loading = 'lazy';
 document.querySelectorAll('.thumb img').forEach((im,i) => im.src = camURL(CAMS[i], camStamp));
 setMain();
 setInterval(refreshCams, 60000);
@@ -892,7 +914,8 @@ let LIFT = null;
 const sofiaNow = () => new Date(clock()).toLocaleString('sv-SE',{timeZone:'Europe/Sofia'}).replace(' ','T').slice(0,16);
 const mins = iso => Date.parse(iso + ':00Z')/6e4;
 const summitCam = CAMS.find(c => c.n === 2);
-const sumImg = () => {$('sumimg').src = camURL(summitCam, Date.now())};
+$('sumimg').loading = 'lazy';
+const sumImg = () => {if (camsLive() || !$('sumimg').src) $('sumimg').src = camURL(summitCam, Date.now())};
 $('sumimg').onerror = () => {$('sumimg').hidden = true}; $('sumimg').onload = () => {$('sumimg').hidden = false};
 sumImg(); setInterval(sumImg, 60000);
 const openSummit = () => {$('lbimg').src = $('sumimg').src; $('lbcap').textContent = 'טודורקה · 2,550 מ\''; $('lightbox').classList.add('on'); $('lbclose').focus()};
