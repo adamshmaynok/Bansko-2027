@@ -792,6 +792,26 @@ const loadFlights = async () => {
 };
 loadFlights(); setInterval(loadFlights, 5*60*1000);
 
+/* auto refresh: picks up a new version of the site on its own, without closing the app.
+   Back after 5+ minutes away: reload. While open: check every 5 minutes and reload only if the site changed.
+   Never while a video plays, a photo is open or someone is typing; the scroll position is kept. */
+{
+  const AWAY = 5*60*1000, busy = () => document.querySelector('.vid iframe') || $('lightbox').classList.contains('on') || /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  const reload = () => {try {sessionStorage.setItem('bansko-y', JSON.stringify([location.hash, scrollY]))} catch (e) {} location.reload()};
+  try {const [h, y] = JSON.parse(sessionStorage.getItem('bansko-y') || 'null') || []; sessionStorage.removeItem('bansko-y'); if (h === location.hash && y) addEventListener('load', () => setTimeout(() => scrollTo({top: y, behavior: 'instant'}), 50))} catch (e) {}
+  const stamp = async () => {try {const r = await fetch('./', {method:'HEAD', cache:'no-store'}); return r.headers.get('etag') || r.headers.get('last-modified')} catch (e) {return null}};
+  let first = null; stamp().then(v => first = v);
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {hiddenAt = Date.now(); return}
+    if (hiddenAt && Date.now() - hiddenAt > AWAY && navigator.onLine && !busy()) reload();
+  });
+  setInterval(async () => {
+    if (document.hidden || !navigator.onLine || busy() || !first) return;
+    const now = await stamp(); if (now && now !== first) reload();
+  }, AWAY);
+}
+
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 
 /* tips */
