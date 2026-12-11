@@ -103,6 +103,35 @@ body[data-cur=mountain] .subnav[data-tab=mountain],body[data-cur=prep] .subnav[d
 @media(min-width:821px){.tabbar{inset:auto auto calc(18px + var(--sb)) 50%;transform:translateX(-50%);width:440px;border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.12)}.tabbar a{flex-direction:row;gap:8px;font-size:14px;min-height:44px}.tabbar svg{width:20px;height:20px}}
 body{padding-bottom:calc(70px + var(--sb))}
 .where{margin-top:16px}.where p{margin:0 0 4px;color:var(--mute);font-size:15px}.where b{display:block;font-size:19px;text-align:right}
+.mile{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;max-width:520px;min-height:44px;padding:10px 16px;border-radius:16px;background:var(--tile);box-shadow:var(--sh);color:var(--ink);font-size:15px;font-weight:500;text-align:center}
+.mile::after{content:"";flex:none;width:7px;height:7px;border:solid var(--blue);border-width:0 0 2px 2px;transform:rotate(45deg)}
+.summit{position:relative;aspect-ratio:1/1;margin-bottom:12px;background:linear-gradient(160deg,#2c4a6e,#7f9bb8);cursor:zoom-in}
+.summit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sumov{position:absolute;inset:0;display:flex;flex-direction:column;padding:16px 18px;color:#fff;background:linear-gradient(rgba(0,0,0,.45),transparent 35%,transparent 50%,rgba(0,0,0,.65));text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.sumtop{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.sumtop .badge{text-shadow:none}
+.sumbig{display:flex;align-items:baseline;gap:12px;margin-top:auto}
+.sumbig b{font-size:64px;font-weight:300;letter-spacing:-.04em;line-height:1}
+.sumbig span{font-size:19px;font-weight:600}
+.sumrow{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:500;margin-top:6px;margin-bottom:14px}
+@media(min-width:821px){.summit{aspect-ratio:16/8}.sumbig b{font-size:84px}}
+.today{padding:18px 20px;margin-bottom:12px}
+.today h3{font-size:19px;font-weight:600;margin-bottom:6px}
+.today ul{margin:0;padding:0;list-style:none}
+.today li{padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.today li b{font-weight:600}
+.sun{margin-top:14px}
+.sun .bar{position:relative;height:8px;border-radius:8px;background:linear-gradient(270deg,#ffd60a,#ff9f0a 70%,#ff453a);margin:10px 4px 6px}
+.sun .bar.night{background:var(--line)}
+.sun .bar i{position:absolute;top:50%;width:18px;height:18px;margin:-9px -9px 0 0;border-radius:50%;background:#ffd60a;box-shadow:0 0 0 4px var(--tile),0 0 14px #ff9f0a}
+.sun .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.sun .txt{font-size:15px;font-weight:600}
+.sun .txt.gold{color:#c93400}
+.qr{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:0;border:0;background:none;text-align:right;cursor:zoom-in}
+.qr img{width:96px;height:96px;flex:none;border-radius:10px;background:#fff;padding:4px;box-shadow:0 0 0 1px var(--line)}
+.qr span{font-size:14px;color:var(--mute)}
+.qrsite{max-width:360px;margin:0 0 16px}
+.lightbox img[src$=".svg"]{background:#fff;width:min(86vw,420px);padding:14px}
 .alerts{display:grid;gap:10px;margin-bottom:28px}
 .alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:var(--tile);box-shadow:var(--sh);font-size:15px}
 .alert svg{width:24px;height:24px;flex:none;margin-top:1px}
@@ -346,6 +375,7 @@ footer p{margin:0 0 8px}
     <div class="tile"><b id="s">--</b><span>שניות</span></div>
   </div>
   <div class="prog"><span>היום</span><div class="track"><i id="bar"></i></div><span>6.1</span></div>
+  <a class="mile" id="mile" hidden></a>
   <div class="share"><a class="pill" href="#live">לצפייה בהר עכשיו</a></div>
   <div class="heroimg" id="heroimg"><div class="cap" id="herocap"></div></div>
 </header>
@@ -400,6 +430,19 @@ footer p{margin:0 0 8px}
 
 <div class="wrap subnav pane" data-tab="mountain"><a href="#live">מצלמות</a><a href="#lifts">מעליות</a><a href="#weather">מזג אוויר</a></div>
 <section id="live" class="pane" data-tab="mountain"><div class="wrap">
+  <div class="tile summit" id="summit" role="button" tabindex="0" aria-label="עכשיו בפסגה, הגדלת המצלמה">
+    <img id="sumimg" alt="">
+    <div class="sumov">
+      <div class="sumtop"><span class="badge">LIVE</span>עכשיו בפסגה · טודורקה <bdi dir="ltr">2,550</bdi> מ'</div>
+      <div class="sumbig"><b id="sumt">--</b><span id="sumc">טוען…</span></div>
+      <div class="sumrow" id="sumrow"></div>
+    </div>
+  </div>
+  <div class="tile today" id="today">
+    <h3 id="todayh">מה עושים היום</h3>
+    <ul id="todaylist"><li>טוען תחזית…</li></ul>
+    <div class="sun" id="sun"></div>
+  </div>
   <div class="alerts" id="alerts"></div>
   <div class="eyebrow">שידור חי</div>
   <h2>ההר, עכשיו.</h2>
@@ -498,12 +541,13 @@ footer p{margin:0 0 8px}
     <a class="tile wide" href="tel:+359887704592"><b>+359 88 770 4592</b><span>המארח בווילה</span></a>
     <a class="tile wide" href="tel:+97239771111"><b>+972 3 977 1111</b><span>אל על</span></a>
   </div>
-  <div class="tile tc where"><h3>איפה אנחנו גרים</h3><p>להגיד לנהג מונית או לאמבולנס:</p><b dir="ltr">Mountain Hawk Park, 130 Betolovoto, Bansko</b><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לווילה</a></div></div>
+  <div class="tile tc where"><h3>איפה אנחנו גרים</h3><p>להגיד לנהג מונית או לאמבולנס:</p><b dir="ltr">Mountain Hawk Park, 130 Betolovoto, Bansko</b><button type="button" class="qr" data-qr="qr-villa.svg" data-cap="סריקה פותחת ניווט לווילה"><img src="qr-villa.svg" alt="קוד QR לניווט לווילה"><span>סריקה פותחת ניווט לווילה. לחיצה מגדילה.</span></button><div class="acts"><a class="act" href="https://www.google.com/maps/dir/?api=1&destination=Mountain+Hawk+Park+Bansko+Bulgaria" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>ניווט לווילה</a></div></div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
   <p>מצלמות, מעליות ושלג: banskoski.com. מזג אוויר: Open-Meteo. סטטוס טיסות: רשות שדות התעופה. תמונות: Wikimedia Commons, ברישיונות Creative Commons של הצלמים. סרטונים: YouTube.</p>
+  <button type="button" class="qr qrsite" data-qr="qr-site.svg" data-cap="סריקה פותחת את האתר"><img src="qr-site.svg" alt="קוד QR לאתר"><span>להעביר את האתר לחבר: סורקים את הקוד</span></button>
   <p><a href="./game/">משחק המרוצים</a></p>
 </div></footer>
 <nav class="tabbar" aria-label="חלקי האתר"><a href="#trip-tab" data-t="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 13.5L3 11l1.5-1.5 8 1L17 6a2.1 2.1 0 0 1 3 3l-4.5 4.5 1 8L15 23l-2.5-7.5L9 19v2.5L7.5 23 6 18l-5-1.5L2.5 15H5z"/></svg><span>הטיול</span></a><a href="#mountain" data-t="mountain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20l7-13 4 7 2-3 7 9z"/><path d="M7.5 10l1.5 1.5 1.5-1.5"/></svg><span>ההר</span></a><a href="#prep" data-t="prep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>הכנות</span></a><a href="#sos" data-t="sos" class="red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>חירום</span></a></nav>
@@ -536,12 +580,20 @@ const tripMode = () => {
   document.querySelector('.hero .share').innerHTML = '<a class="pill" href="#lifts">מה פתוח היום</a><a class="pill ghost" href="#live">מצלמות לייב</a>';
   return true;
 };
+const MILES = [
+  [30, 'יש עוד זמן. בינתיים, מה חסר ברשימת הציוד?', '#kit'],
+  [15, 'זה הזמן להוציא רישיון נהיגה בינלאומי ולסגור ביטוח', '#idp'],
+  [8, 'שבועיים לטיסה: לעבור על רשימת הציוד', '#kit'],
+  [1, 'שבוע אחרון: התחזית לימי הטיול כבר כאן', '#tripfc'],
+  [0, 'מחר טסים! להיות בנתב״ג ב-04:25, טרמינל 3', '#trip']
+];
 const tick = () => {
   if (document.body.classList.contains('ontrip')) return;
   if (clock() >= DAY1 && tripMode()) return;
   const now = clock(), ms = Math.max(0, TARGET-now);
   const d = Math.floor(ms/864e5), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60;
   $('d').textContent = d; $('h').textContent = pad(h); $('m').textContent = pad(m); $('s').textContent = pad(s);
+  {const m = MILES.find(([min]) => d >= min); if (m) {const el = $('mile'); el.hidden = false; el.textContent = m[1]; el.href = m[2]}}
   $('dword').textContent = d; $('mini').innerHTML = `<bdi>${d} ימים</bdi> · <bdi dir="ltr">${pad(h)}:${pad(m)}:${pad(s)}</bdi>`;
   $('bar').style.width = Math.min(100, Math.max(1, (now-START)/(TARGET-START)*100)) + '%';
   setTimeout(tick, 1000 - now%1000);
@@ -576,7 +628,7 @@ const CAMS = [
   {n:2, name:'טודורקה', en:'Todorka', el:2550}
 ];
 const camURL = (c,t) => `https://www.banskoski.com/ext/webcams/livecam-${c.n}.jpg?${t}`;
-let camSel = 6, camStamp = Date.now(), camTimer;
+let camSel = 3, camStamp = Date.now(), camTimer;
 $('thumbs').innerHTML = CAMS.map((c,i) => `<button type="button" class="thumb" data-i="${i}" aria-pressed="${i===camSel}"><img alt="" loading="lazy"><span>${esc(c.name)}<small>${c.el.toLocaleString('he-IL')} מ'</small></span></button>`).join('');
 const setMain = () => {
   const c = CAMS[camSel];
@@ -782,8 +834,63 @@ const loadRoad = async () => {
   } catch (e) {$('roadwx').textContent = 'לא הצלחנו להביא את התחזית למעבר כרגע.'}
 };
 
+/* summit now, what to do today, sunset clock */
+let LIFT = null;
+const sofiaNow = () => new Date(clock()).toLocaleString('sv-SE',{timeZone:'Europe/Sofia'}).replace(' ','T').slice(0,16);
+const mins = iso => Date.parse(iso + ':00Z')/6e4;
+const summitCam = CAMS.find(c => c.n === 2);
+const sumImg = () => {$('sumimg').src = camURL(summitCam, Date.now())};
+$('sumimg').onerror = () => {$('sumimg').hidden = true}; $('sumimg').onload = () => {$('sumimg').hidden = false};
+sumImg(); setInterval(sumImg, 60000);
+const openSummit = () => {$('lbimg').src = $('sumimg').src; $('lbcap').textContent = 'טודורקה · 2,550 מ\''; $('lightbox').classList.add('on'); $('lbclose').focus()};
+$('summit').addEventListener('click', openSummit);
+$('summit').addEventListener('keydown', e => {if (e.key==='Enter'||e.key===' ') {e.preventDefault(); openSummit()}});
+const renderSummit = () => {
+  const j = W.top; if (!j) return; const c = j.current;
+  $('sumt').innerHTML = deg(c.temperature_2m); $('sumc').textContent = WMO(c.weather_code, c.is_day)[0];
+  const lifts = LIFT ? `<span>מעליות <bdi dir="ltr">${LIFT.lifts.filter(x=>x.open).length}/${LIFT.lifts.length}</bdi></span>` + (LIFT.snowCm != null ? `<span>שלג ${LIFT.snowCm} ס"מ</span>` : '') : '';
+  $('sumrow').innerHTML = `<span>מרגיש כמו ${deg(c.apparent_temperature)}</span><span>רוח ${r0(c.wind_speed_10m)} קמ"ש</span>${lifts}`;
+};
+const renderToday = () => {
+  const mid = W.mid, top = W.top; if (!mid || !top) return;
+  const now = sofiaNow(), tomorrow = +now.slice(11,13) >= 16;
+  const day = tomorrow ? new Date(Date.parse(now.slice(0,10)+'T12:00:00Z') + 864e5).toISOString().slice(0,10) : now.slice(0,10);
+  $('todayh').textContent = tomorrow ? 'מה צפוי מחר' : 'מה עושים היום';
+  const H = mid.hourly, hrs = H.time.map((t,i) => [t,i]).filter(([t]) => t.startsWith(day) && +t.slice(11,13) >= 9 && +t.slice(11,13) <= 16).map(([,i]) => i);
+  if (!hrs.length) return;
+  const items = [], morning = hrs.filter(i => +H.time[i].slice(11,13) <= 12);
+  const codes = morning.map(i => WMO(H.weather_code[i])[1]);
+  const most = k => codes.filter(x => x === k).length >= codes.length/2;
+  if (most('snow')) items.push('<b>שלג בבוקר.</b> הראות למעלה נמוכה, אז כדאי להתחיל במסלולי היער הנמוכים.');
+  else if (codes.every(x => x === 'sun' || x === 'part')) items.push('<b>בוקר בהיר.</b> הזמן הכי טוב לעלות לפסגה ולצלם.');
+  else if (most('fog')) items.push('<b>ערפל בבוקר.</b> לגלוש לאט ולהישאר קרוב אחד לשני.');
+  else items.push('<b>בוקר מעונן.</b> אור שטוח על השלג, משקפי סקי עם עדשה בהירה.');
+  const strong = hrs.filter(i => (H.wind_gusts_10m[i]||0) >= 50);
+  if (strong.length) items.push(`<b>רוח מתחזקת מ-${H.time[strong[0]].slice(11,16)}.</b> הגונדולה עלולה לעצור, כדאי לעלות לפני.`);
+  const T = top.daily, ti = T.time.indexOf(day), sn = ti >= 0 ? T.snowfall_sum[ti] || 0 : 0;
+  if (sn >= 5) items.push(`<b>יורד שלג: כ-${r0(sn)} ס"מ בפסגה.</b> מחר בבוקר יהיה שלג טרי.`);
+  const feel = Math.min(...top.hourly.time.map((t,i) => t.startsWith(day) ? top.hourly.apparent_temperature[i] : 99));
+  if (feel <= -15) items.push(`<b>קר בפסגה: מרגיש כמו ${r0(feel)}°.</b> שכבה נוספת, באף על הפנים.`);
+  if (LIFT && !tomorrow) items.push(`<b>${LIFT.lifts.filter(x=>x.open).length} מתוך ${LIFT.lifts.length} מעליות פתוחות.</b> <a href="#lifts">מה פתוח</a>`);
+  const D = W.town && W.town.daily, si = D ? D.time.indexOf(day) : -1;
+  if (si >= 0) items.push(`<b>אור אחרון ב-${D.sunset[si].slice(11)}.</b> לרדת ב-Ski Road לעיר לפני כן.`);
+  $('todaylist').innerHTML = items.map(x => `<li>${x}</li>`).join('');
+};
+const renderSun = () => {
+  const D = W.town && W.town.daily; if (!D) return;
+  const now = sofiaNow(), i = D.time.indexOf(now.slice(0,10)); if (i < 0) return;
+  const rise = D.sunrise[i], set = D.sunset[i], n = mins(now), a = mins(rise), b = mins(set);
+  const hm = m => `${Math.floor(m/60)}:${String(Math.round(m%60)).padStart(2,'0')}`;
+  let txt, cls = '', pos = null;
+  if (n < a) txt = `השמש תזרח ב-${rise.slice(11)}`;
+  else if (n < b) {pos = (n-a)/(b-a)*100; const left = b - n; txt = left <= 45 ? `שעת זהב עכשיו: עוד ${Math.round(left)} דק׳ לשקיעה. מצלמת הפסגה שווה הצצה` : `שקיעה בעוד ${hm(left)} שע׳`; if (left <= 45) cls = 'gold'}
+  else txt = D.sunrise[i+1] ? `השמש שקעה. תזרח מחר ב-${D.sunrise[i+1].slice(11)}` : 'השמש שקעה';
+  $('sun').innerHTML = `<div class="txt ${cls}">${txt}</div><div class="bar${pos == null ? ' night' : ''}">${pos == null ? '' : `<i style="right:${pos}%"></i>`}</div><div class="ends"><span>זריחה ${rise.slice(11)}</span><span>שקיעה ${set.slice(11)}</span></div>`;
+};
+setInterval(renderSun, 60000);
+
 const _loadWx = loadWx;
-const loadAll = async () => {await _loadWx(); renderTripFc(); renderAlerts(); loadRoad()};
+const loadAll = async () => {await _loadWx(); renderTripFc(); renderAlerts(); renderSummit(); renderToday(); renderSun(); loadRoad()};
 loadAll(); setInterval(loadAll, 10*60*1000);
 
 /* lifts and slopes: status.json is written by the site's build every 30 minutes */
@@ -791,6 +898,7 @@ const loadLifts = async () => {
   try {
     const r = await fetch('status.json?' + Date.now()); if (!r.ok) throw 0;
     const d = await r.json(); if (!d.ok) throw 0;
+    LIFT = d; renderSummit(); renderToday();
     const open = a => a.filter(x => x.open).length;
     const ago = Math.round((Date.now() - new Date(d.fetched))/60000);
     $('liftsum').innerHTML =
@@ -807,6 +915,7 @@ const loadLifts = async () => {
   }
 };
 loadLifts(); setInterval(loadLifts, 10*60*1000);
+document.querySelectorAll('.qr').forEach(b => b.addEventListener('click', () => {$('lbimg').src = b.dataset.qr; $('lbcap').textContent = b.dataset.cap; $('lightbox').classList.add('on'); $('lbclose').focus()}));
 $('pmapbtn').addEventListener('click', () => {$('lbimg').src = $('pmapimg').src; $('lbcap').textContent = 'מפת המסלולים של בנסקו'; $('lightbox').classList.add('on'); $('lbclose').focus()});
 
 /* show-all buttons for the long lists */
